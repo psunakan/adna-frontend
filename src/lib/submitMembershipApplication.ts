@@ -1,4 +1,5 @@
 import { callingCodeForIso } from '../data/phoneCodeOptions'
+import { currentTimeZone, isAfricanTimezone } from './africanTimezone'
 import { formatMemberPhoneE164 } from './phoneNumber'
 import { isSupabaseConfigured, supabase } from './supabase'
 import { createMembershipCheckout } from './membershipCheckout'
@@ -79,14 +80,22 @@ function toMemberInsert(data: MembershipFormData): MemberInsert {
   }
 }
 
-export type MembershipCheckoutResult = {
-  checkoutToken: string
-  zeffyUrl: string
-}
+export type MembershipSubmissionResult =
+  | {
+      kind: 'checkout'
+      checkoutToken: string
+      zeffyUrl: string
+    }
+  | {
+      kind: 'complimentary'
+      firstName: string
+      membershipLabel: string
+      email: string
+    }
 
 export async function submitMembershipApplication(
   data: MembershipFormData,
-): Promise<MembershipCheckoutResult> {
+): Promise<MembershipSubmissionResult> {
   if (!isSupabaseConfigured) {
     throw new Error('Supabase is not configured. Contact the site administrator.')
   }
@@ -95,7 +104,7 @@ export async function submitMembershipApplication(
   const membershipType = data.membership_type
 
   if (membershipType !== 'diaspora' && membershipType !== 'premium') {
-    throw new Error('Please select a paid membership type.')
+    throw new Error('Please select a membership type.')
   }
 
   const { error } = await supabase.from('members').insert(toMemberInsert(data))
@@ -124,9 +133,43 @@ export async function submitMembershipApplication(
     throw new Error(credsPayload?.error ?? 'Unable to save account password.')
   }
 
+  const timeZone = currentTimeZone()
+  if (isAfricanTimezone(timeZone)) {
+    const { data: rpcData, error: complimentaryError } = await supabase.rpc(
+      'complete_complimentary_african_membership',
+      {
+        p_email: email,
+        p_timezone: timeZone,
+      },
+    )
+
+    if (complimentaryError) {
+      throw new Error(complimentaryError.message)
+    }
+
+    const payload = rpcData as {
+      success?: boolean
+      error?: string
+      first_name?: string
+      membership_label?: string
+    } | null
+
+    if (!payload?.success) {
+      throw new Error(payload?.error ?? 'Unable to activate complimentary membership.')
+    }
+
+    return {
+      kind: 'complimentary',
+      firstName: payload.first_name ?? data.first_name.trim(),
+      membershipLabel: payload.membership_label ?? 'Membership',
+      email,
+    }
+  }
+
   const checkoutToken = await createMembershipCheckout(email)
 
   return {
+    kind: 'checkout',
     checkoutToken,
     zeffyUrl: buildZeffyCheckoutUrl({
       tier: membershipType,

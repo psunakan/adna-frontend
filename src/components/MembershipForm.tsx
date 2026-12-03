@@ -13,6 +13,12 @@ import toast from 'react-hot-toast'
 import { COUNTRIES, STATE_DATA } from '../data/countries'
 import { getCountryIsoCode } from '../data/countryIsoCodes'
 import {
+  currentTimeZone,
+  isAfricanTimezone,
+  membershipChoiceLabel,
+  membershipTypeOptions,
+} from '../lib/africanTimezone'
+import {
   membershipFormDefaults,
   membershipFormSchema,
   STEP_FIELDS,
@@ -22,7 +28,11 @@ import {
   submitMembershipApplication,
   DuplicateMemberEmailError,
 } from '../lib/submitMembershipApplication'
-import { savePendingCheckout } from '../lib/membershipCheckout'
+import { clearPendingCheckout, savePendingCheckout } from '../lib/membershipCheckout'
+import {
+  clearComplimentaryRegistration,
+  saveComplimentaryRegistration,
+} from '../lib/complimentaryMembership'
 import {
   clearMembershipFormDraft,
   formatDraftSavedAt,
@@ -74,11 +84,6 @@ const PRACTICE_SETTING_OPTIONS = [
   'Urgent Care',
   'Government',
 ].map((value) => ({ value, label: value }))
-
-const MEMBERSHIP_TYPE_OPTIONS = [
-  { value: 'premium', label: 'Premium Membership ($150)' },
-  { value: 'diaspora', label: 'Diaspora Membership ($75)' },
-]
 
 const inputStyle: CSSProperties = {
   width: '100%',
@@ -292,6 +297,7 @@ export function MembershipForm() {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [duplicateEmail, setDuplicateEmail] = useState(false)
   const [resumedAt, setResumedAt] = useState<string | null>(null)
+  const [africanTimezone] = useState(() => isAfricanTimezone(currentTimeZone()))
   const progressReadyRef = useRef(false)
 
   const {
@@ -338,6 +344,7 @@ export function MembershipForm() {
     }
   }
 
+  const typeOptions = membershipTypeOptions(africanTimezone)
   const showSpeciality = watch('showSpeciality')
   const countryResidence = watch('countryResidence')
   const countryPractice = watch('countryPractice')
@@ -525,6 +532,21 @@ export function MembershipForm() {
         membership_type: membershipType,
       })
 
+      clearMembershipFormDraft()
+
+      if (result.kind === 'complimentary') {
+        clearPendingCheckout()
+        saveComplimentaryRegistration({
+          firstName: result.firstName,
+          membershipLabel: membershipChoiceLabel(membershipType, true),
+          email: result.email,
+        })
+        toast.success('Membership activated. Welcome to A-DNA.')
+        window.location.assign('/thank-you')
+        return
+      }
+
+      clearComplimentaryRegistration()
       savePendingCheckout({
         token: result.checkoutToken,
         email: data.email.trim().toLowerCase(),
@@ -532,7 +554,6 @@ export function MembershipForm() {
         firstName: data.firstName,
       })
 
-      clearMembershipFormDraft()
       toast.success('Application saved. Redirecting to Zeffy for payment…')
       window.location.assign(result.zeffyUrl)
     } catch (error) {
@@ -1239,7 +1260,9 @@ export function MembershipForm() {
                   Membership Type
                 </h3>
                 <p style={{ fontSize: '0.85rem', color: '#6b7280', marginBottom: '1.5rem' }}>
-                  Choose Professional ($75/year) or Premium ($150/year) membership.
+                  {africanTimezone
+                    ? 'Your device timezone is in Africa, so Professional and Premium membership are free.'
+                    : 'Choose Professional ($75/year) or Premium ($150/year) membership.'}
                 </p>
 
                 <div style={{ marginBottom: '1.5rem' }}>
@@ -1251,14 +1274,19 @@ export function MembershipForm() {
                     control={control}
                     trigger={trigger}
                     placeholder="-Select-"
-                    options={MEMBERSHIP_TYPE_OPTIONS}
+                    options={typeOptions}
                     hasError={!!errors.membershipType}
                     testId="membership-type-select"
                     inputId="membership-type"
                   />
                   <FieldError message={errors.membershipType?.message} />
-                  <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.5rem' }}>
-                    Ghana/Africa members may qualify for local pricing (300 GHS / 600 GHS).
+                  <p
+                    style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.5rem' }}
+                    data-testid="membership-timezone-note"
+                  >
+                    {africanTimezone
+                      ? 'No payment is required. Your membership is activated when you submit.'
+                      : 'Membership outside African timezones is paid in US dollars at checkout.'}
                   </p>
                 </div>
 
@@ -1300,6 +1328,7 @@ export function MembershipForm() {
             {step === 5 && (
               <MembershipFormReview
                 values={formValues}
+                complimentary={africanTimezone}
                 onEdit={startEditing}
                 submitError={submitError}
                 submitting={submitting}

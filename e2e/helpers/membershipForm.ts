@@ -161,6 +161,41 @@ export function mockCheckoutStatus(
   })
 }
 
+export function mockComplimentaryAfricanRegistration(page: Page) {
+  return Promise.all([
+    page.route('**/rest/v1/members**', async (route) => {
+      if (route.request().method() === 'POST') {
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify([{ id: 'member-test-id' }]),
+        })
+        return
+      }
+      await route.continue()
+    }),
+    page.route('**/rest/v1/rpc/register_member_credentials**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true }),
+      })
+    }),
+    page.route('**/rest/v1/rpc/complete_complimentary_african_membership**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          first_name: 'Jane',
+          membership_label: 'Diaspora Membership ($75)',
+          email: 'jane.doe@example.com',
+        }),
+      })
+    }),
+  ])
+}
+
 export function mockDuplicateMemberEmail(page: Page) {
   return page.route('**/rest/v1/members**', async (route) => {
     if (route.request().method() === 'POST') {

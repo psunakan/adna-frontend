@@ -1,4 +1,5 @@
 import type { MembershipFormValues } from '../lib/membershipFormSchema'
+import { membershipChoiceLabel } from '../lib/africanTimezone'
 import { phoneCodeLabelForIso } from '../data/phoneCodeOptions'
 
 type ReviewSection = {
@@ -7,18 +8,13 @@ type ReviewSection = {
   rows: { label: string; value: string }[]
 }
 
-const MEMBERSHIP_LABELS: Record<string, string> = {
-  premium: 'Premium Membership ($150)',
-  diaspora: 'Diaspora Membership ($75)',
-}
-
 function formatName(data: MembershipFormValues) {
   return [data.title === 'Dr' ? 'Dr.' : data.title, data.firstName, data.middleName, data.lastName]
     .filter(Boolean)
     .join(' ')
 }
 
-function buildReviewSections(data: MembershipFormValues): ReviewSection[] {
+function buildReviewSections(data: MembershipFormValues, complimentary: boolean): ReviewSection[] {
   const licenceRows = [...data.licences]
   if (data.showSpeciality && data.licenceSpeciality.trim()) {
     licenceRows.push(`Speciality: ${data.licenceSpeciality.trim()}`)
@@ -73,30 +69,43 @@ function buildReviewSections(data: MembershipFormValues): ReviewSection[] {
       rows: [
         {
           label: 'Membership',
-          value: MEMBERSHIP_LABELS[data.membershipType] ?? data.membershipType,
+          value: membershipChoiceLabel(data.membershipType, complimentary),
         },
       ],
     },
   ]
 }
 
+function submitButtonLabel(submitting: boolean, complimentary: boolean) {
+  if (submitting) return 'Saving…'
+  if (complimentary) return 'Complete free registration'
+  return 'Continue to payment on Zeffy'
+}
+
 type Props = {
   values: MembershipFormValues
+  complimentary: boolean
   onEdit: (step: 1 | 2 | 3 | 4) => void
   submitError: string | null
   submitting: boolean
 }
 
-export function MembershipFormReview({ values, onEdit, submitError, submitting }: Props) {
-  const sections = buildReviewSections(values)
+export function MembershipFormReview({
+  values,
+  complimentary,
+  onEdit,
+  submitError,
+  submitting,
+}: Props) {
+  const sections = buildReviewSections(values, complimentary)
 
   return (
     <div className="form-step mem-form-review" data-testid="membership-form-review">
       <h3>Review &amp; Submit</h3>
       <p>
-        Please review your information. When you continue, your application will be saved and
-        you&apos;ll complete membership payment securely on Zeffy. Use the same email on Zeffy as
-        shown below.
+        {complimentary
+          ? 'Please review your information. Membership is free in your timezone. Submitting activates your account so you can sign in to the member portal.'
+          : "Please review your information. When you continue, your application will be saved and you'll complete membership payment securely on Zeffy. Use the same email on Zeffy as shown below."}
       </p>
 
       <div className="mem-form-review__sections">
@@ -146,7 +155,7 @@ export function MembershipFormReview({ values, onEdit, submitError, submitting }
           disabled={submitting}
           data-testid="membership-form-submit"
         >
-          {submitting ? 'Saving…' : 'Continue to payment on Zeffy'}
+          {submitButtonLabel(submitting, complimentary)}
         </button>
       </div>
     </div>

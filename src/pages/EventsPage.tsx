@@ -162,8 +162,12 @@ export function EventsPage() {
                   <div className="p-8">
                     <div className="flex items-center gap-4 mb-4">
                       <div className="flex-shrink-0 h-auto w-auto px-3.5 py-2.5 bg-pcna-light rounded-xl flex flex-col items-center justify-center border border-pcna-green/20 shadow-sm self-center">
-                        <span className="text-pcna-green font-bold text-xl leading-none whitespace-nowrap">21-22</span>
-                        <span className="text-pcna-green text-xs font-bold uppercase mt-1">AUG</span>
+                        <span className="text-pcna-green font-bold text-xl leading-none whitespace-nowrap">
+                          21-22
+                        </span>
+                        <span className="text-pcna-green text-xs font-bold uppercase mt-1">
+                          AUG
+                        </span>
                       </div>
                       <div>
                         <p className="text-pcna-green font-bold text-base sm:text-lg md:text-xl">

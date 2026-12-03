@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { adnaLogoUrl } from '../lib/branding'
 import { PORTAL_LOGIN_PATH } from '../lib/memberAuth'
+import { readComplimentaryRegistration } from '../lib/complimentaryMembership'
 import {
   clearPendingCheckout,
   fetchCheckoutStatus,
@@ -59,9 +60,9 @@ function ThankYouActions({
 
 export function ZeffyThankYouPage() {
   const [checkoutStatus, setCheckoutStatus] = useState<CheckoutStatus | null>(null)
-  const [isPolling, setIsPolling] = useState(false)
   const [timedOut, setTimedOut] = useState(false)
   const hasRegistrationCheckout = Boolean(readPendingCheckout()?.token)
+  const complimentary = readComplimentaryRegistration()
 
   useEffect(() => {
     const pending = readPendingCheckout()
@@ -70,7 +71,6 @@ export function ZeffyThankYouPage() {
     let cancelled = false
     let attempts = 0
     let timer: number | undefined
-    setIsPolling(true)
 
     async function poll() {
       try {
@@ -81,7 +81,6 @@ export function ZeffyThankYouPage() {
 
         if (next.status === 'confirmed') {
           clearPendingCheckout()
-          setIsPolling(false)
           return
         }
 
@@ -89,18 +88,14 @@ export function ZeffyThankYouPage() {
           attempts += 1
           if (attempts >= MAX_POLLS) {
             setTimedOut(true)
-            setIsPolling(false)
             return
           }
           timer = window.setTimeout(() => {
             void poll()
           }, POLL_INTERVAL_MS)
-          return
         }
-
-        setIsPolling(false)
       } catch {
-        if (!cancelled) setIsPolling(false)
+        // Keep the confirming state when the status request fails before a result arrives.
       }
     }
 
@@ -112,7 +107,7 @@ export function ZeffyThankYouPage() {
     }
   }, [])
 
-  if (hasRegistrationCheckout && (isPolling || checkoutStatus === null)) {
+  if (hasRegistrationCheckout && checkoutStatus === null) {
     return (
       <ThankYouShell>
         <p className="zeffy-thank-you__eyebrow">Payment received</p>
@@ -176,6 +171,31 @@ export function ZeffyThankYouPage() {
               minutes ago, contact <a href="mailto:info@a-dna.org">info@a-dna.org</a>.
             </p>
           )}
+        </div>
+      </ThankYouShell>
+    )
+  }
+
+  if (complimentary && !hasRegistrationCheckout) {
+    return (
+      <ThankYouShell>
+        <div data-testid="membership-complimentary-success">
+          <p className="zeffy-thank-you__icon" aria-hidden="true">
+            ✅
+          </p>
+          <h1 className="zeffy-thank-you__title font-heading">Welcome to A-DNA!</h1>
+          <p className="zeffy-thank-you__lead">
+            {complimentary.firstName ? `${complimentary.firstName}, your` : 'Your'}{' '}
+            {complimentary.membershipLabel} membership is active at no cost.
+          </p>
+          <p className="zeffy-thank-you__copy">
+            People registering from an African timezone join free. A confirmation email is on its
+            way. Sign in with {complimentary.email} to open the member portal.
+          </p>
+          <ThankYouActions
+            primary={{ to: PORTAL_LOGIN_PATH, label: 'Sign in to the Member Portal' }}
+            secondary={{ to: '/membership', label: 'Back to membership' }}
+          />
         </div>
       </ThankYouShell>
     )

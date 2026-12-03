@@ -51,13 +51,16 @@ test.describe('Member portal membership upgrades', () => {
     const card = membershipCard(page)
     await expect(card.getByText('Professional — payment pending')).toBeVisible()
     await expect(card.getByText(/Complete your Professional membership payment/)).toBeVisible()
-    await expect(card.getByRole('heading', { name: 'Professional' })).toBeVisible()
-    await expect(card.getByRole('heading', { name: 'Premium' })).not.toBeVisible()
+    await expect(card.getByRole('heading', { name: 'Professional', exact: true })).toBeVisible()
+    await expect(card.getByRole('heading', { name: 'Premium', exact: true })).not.toBeVisible()
     await expect(card.getByRole('link', { name: 'Pay with Zeffy' })).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'Print membership letter' })).toHaveCount(0)
   })
 
   test('Pay with Zeffy opens checkout in a new tab', async ({ page, context }) => {
+    await context.route(ZEFFY_MEMBERSHIP_URL_PATTERN, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<html><body>Zeffy checkout</body></html>' }),
+    )
     await openPortalDashboard(page, 'regular')
 
     const [zeffyPage] = await Promise.all([

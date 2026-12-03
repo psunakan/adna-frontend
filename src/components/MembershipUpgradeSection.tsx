@@ -21,13 +21,13 @@ const CHECKOUT_OPTIONS = [
   {
     tier: 'diaspora' as const,
     title: 'Professional',
-    price: '$75/year · 300 GHS/year',
+    price: '$75/year',
     description: 'Full professional membership with networking, CPD, and outreach benefits.',
   },
   {
     tier: 'premium' as const,
     title: 'Premium',
-    price: '$150/year · 600 GHS/year',
+    price: '$150/year',
     description:
       'Everything in Professional plus preceptorship, mentorship, conference discounts, and more.',
   },

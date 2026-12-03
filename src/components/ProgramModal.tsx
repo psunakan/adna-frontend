@@ -34,9 +34,12 @@ export function ProgramModal({ open, onClose }: Props) {
     return () => mql.removeEventListener('change', handleChange)
   }, [])
 
-  useEffect(() => () => {
+  useEffect(
+    () => () => {
       if (copyResetTimer.current) clearTimeout(copyResetTimer.current)
-    }, [])
+    },
+    [],
+  )
 
   if (!open) return null
 

@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { MembershipForm } from '../components/MembershipForm'
+import { currentTimeZone, isAfricanTimezone } from '../lib/africanTimezone'
 
 const REASONS = [
   {
@@ -31,6 +33,8 @@ function scrollToForm() {
 }
 
 export function MembershipPage() {
+  const [africanTimezone] = useState(() => isAfricanTimezone(currentTimeZone()))
+
   return (
     <section id="membership" className="animate-fade-in">
       <div className="mem-pad" style={{ background: '#0D3D2B' }}>
@@ -114,7 +118,7 @@ export function MembershipPage() {
                   margin: '0 0 1.25rem',
                 }}
               >
-                Diaspora · $75/yr &nbsp;|&nbsp; Ghana · 300 GHS
+                {africanTimezone ? 'Africa · Free' : 'Diaspora · $75/yr'}
               </p>
               <h3
                 className="font-heading font-black uppercase tracking-wide"
@@ -131,13 +135,16 @@ export function MembershipPage() {
                 }}
               >
                 <span
+                  data-testid="professional-membership-price"
                   style={{ fontSize: '3.5rem', fontWeight: 900, color: '#0D3D2B', lineHeight: 1 }}
                 >
-                  $75
+                  {africanTimezone ? 'Free' : '$75'}
                 </span>
-                <span style={{ fontWeight: 400, color: '#334155', fontSize: '1.05rem' }}>
-                  /year
-                </span>
+                {!africanTimezone && (
+                  <span style={{ fontWeight: 400, color: '#334155', fontSize: '1.05rem' }}>
+                    /year
+                  </span>
+                )}
               </div>
               <ul className="mem-feat">
                 <li>Support for capacity strengthening efforts</li>
@@ -173,7 +180,7 @@ export function MembershipPage() {
                   margin: '0 0 1.25rem',
                 }}
               >
-                Diaspora · $150/yr &nbsp;|&nbsp; Ghana · 600 GHS
+                {africanTimezone ? 'Africa · Free' : 'Diaspora · $150/yr'}
               </p>
               <h3
                 className="font-heading font-black uppercase tracking-wide"
@@ -189,12 +196,17 @@ export function MembershipPage() {
                   margin: '0.75rem 0 1.75rem',
                 }}
               >
-                <span style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1 }}>
-                  $150
+                <span
+                  data-testid="premium-membership-price"
+                  style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1 }}
+                >
+                  {africanTimezone ? 'Free' : '$150'}
                 </span>
-                <span style={{ fontWeight: 300, color: '#ffffff', fontSize: '0.95rem' }}>
-                  /year
-                </span>
+                {!africanTimezone && (
+                  <span style={{ fontWeight: 300, color: '#ffffff', fontSize: '0.95rem' }}>
+                    /year
+                  </span>
+                )}
               </div>
               <ul className="mem-feat mem-feat--dark">
                 <li>Support for capacity strengthening efforts</li>
@@ -219,6 +231,7 @@ export function MembershipPage() {
           </div>
 
           <p
+            data-testid="membership-timezone-pricing"
             style={{
               fontSize: '1.05rem',
               fontWeight: 400,
@@ -227,11 +240,18 @@ export function MembershipPage() {
               lineHeight: 1.8,
             }}
           >
-            Professional Membership: <strong style={{ fontWeight: 600 }}>$75/year</strong> for
-            Diaspora members; 300 GHS for members in Ghana/Africa
-            <br />
-            Premium Membership: <strong style={{ fontWeight: 600 }}>$150/year</strong> for Diaspora
-            members; <strong style={{ fontWeight: 600 }}>600 GHS</strong> for members in Ghana
+            {africanTimezone ? (
+              <>
+                Membership is free while your device timezone is in Africa. Professional and Premium
+                both register at no cost.
+              </>
+            ) : (
+              <>
+                Professional Membership: <strong style={{ fontWeight: 600 }}>$75/year</strong>
+                <br />
+                Premium Membership: <strong style={{ fontWeight: 600 }}>$150/year</strong>
+              </>
+            )}
           </p>
         </div>
       </div>

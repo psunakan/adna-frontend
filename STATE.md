@@ -15,6 +15,7 @@ Core objective: keep this repo authoritative, and concentrate engineering on the
 **Stack:** React 19 + Vite 6, TypeScript 6, TanStack Router (file-based, `routeTree.gen.ts` generated), Tailwind CSS 4, React Hook Form + Zod for forms/validation, Supabase JS client for auth/data, `react-hot-toast` for notifications.
 
 **Key paths:**
+
 - `src/routes/` — TanStack Router route files (`index`, `about`, `donate`, `events`, `membership`, `portal/{index,login,forgot-password,reset-password}`)
 - `src/pages/` — page components rendered by routes (`HomePage`, `MembershipPage`, `PortalLoginPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `PortalDashboardPage`, etc.)
 - `src/components/` — `MembershipForm`, `RegistrationModal`, `Header`, `Footer`, `ExecutiveTeam`, `CollaboratorsMarquee`, `MemberProfileButton`, `ContactDrawer`

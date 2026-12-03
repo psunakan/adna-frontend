@@ -15,8 +15,10 @@ test.describe('Site navigation', () => {
 
     const mainNav = page.locator('nav.bg-white')
     await mainNav.getByRole('link', { name: '2027 Conference', exact: true }).click()
-    await expect(page).toHaveURL(/\/events#ghana-2027/)
-    await expect(page.locator('#ghana-2027')).toBeInViewport()
+    await expect(page).toHaveURL(/\/conference-hub/)
+    await expect(
+      page.getByRole('heading', { name: 'The Future of African Healthcare' }),
+    ).toBeVisible()
 
     await mainNav.getByRole('link', { name: 'About Us', exact: true }).click()
     await expect(page).toHaveURL(/\/about/)

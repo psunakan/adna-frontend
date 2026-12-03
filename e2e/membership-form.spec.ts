@@ -6,11 +6,14 @@ import {
   fillMembershipFormStep3,
   fillMembershipFormStep4,
   mockCheckoutStatus,
+  mockComplimentaryAfricanRegistration,
   mockDuplicateMemberEmail,
   mockSuccessfulMembershipRegistration,
 } from './helpers/membershipForm'
 
 test.describe('Membership form', () => {
+  test.use({ timezoneId: 'America/New_York' })
+
   test.beforeEach(async ({ page }) => {
     await page.goto('/membership')
     await page.locator('#membership-form').scrollIntoViewIfNeeded()
@@ -175,6 +178,41 @@ test.describe('Membership form', () => {
     expect(zeffyUrl).toContain('email=jane.doe%40example.com')
     expect(zeffyUrl).toContain('firstname=Jane')
     expect(zeffyUrl).toContain('lastname=Doe')
+  })
+})
+
+test.describe('African timezone membership', () => {
+  test.use({ timezoneId: 'Africa/Accra' })
+
+  test('shows free pricing and skips payment', async ({ page }) => {
+    await page.goto('/membership')
+
+    await expect(page.getByTestId('professional-membership-price')).toHaveText('Free')
+    await expect(page.getByTestId('premium-membership-price')).toHaveText('Free')
+    await expect(page.getByTestId('membership-timezone-pricing')).toContainText(
+      'free while your device timezone is in Africa',
+    )
+
+    await mockComplimentaryAfricanRegistration(page)
+    const form = page.locator('#membership-form')
+    await form.scrollIntoViewIfNeeded()
+    await fillMembershipFormStep1(form)
+    await fillMembershipFormStep2(form)
+    await fillMembershipFormStep3(form)
+
+    await expect(form.getByRole('heading', { name: 'Membership Type' })).toBeVisible()
+    await expect(form.getByTestId('membership-timezone-note')).toContainText(
+      'No payment is required',
+    )
+    await form.getByTestId('membership-type-select').click()
+    await page.getByRole('option', { name: 'Professional Membership (Free)', exact: true }).click()
+    await form.getByTestId('membership-form-go-review').click()
+
+    await expect(form.getByText('Professional Membership (Free)')).toBeVisible()
+    await form.getByRole('button', { name: 'Complete free registration' }).click()
+
+    await expect(page.getByTestId('membership-complimentary-success')).toBeVisible()
+    await expect(page.getByText(/active at no cost/i)).toBeVisible()
   })
 })
 

@@ -111,6 +111,10 @@ export type Database = {
         Args: { p_token: string }
         Returns: Json
       }
+      complete_complimentary_african_membership: {
+        Args: { p_email: string; p_timezone: string }
+        Returns: Json
+      }
     }
   }
 }

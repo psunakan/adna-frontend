@@ -34,9 +34,7 @@ export function GalleryModal({ open, onClose, title, images }: Props) {
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
       className="flex fixed inset-0 z-[9999] justify-center items-start px-1 py-2 sm:p-4 box-border overflow-y-auto bg-black/85"
     >
-      <div
-        className="relative w-full max-w-[900px] bg-white rounded-xl overflow-hidden mx-auto my-auto px-2 pt-6 pb-3 sm:p-6 sm:pt-8 box-border"
-      >
+      <div className="relative w-full max-w-[900px] bg-white rounded-xl overflow-hidden mx-auto my-auto px-2 pt-6 pb-3 sm:p-6 sm:pt-8 box-border">
         <button
           type="button"
           onClick={onClose}
