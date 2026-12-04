@@ -40,13 +40,8 @@ test.describe('Site navigation', () => {
     await expect(page.locator('#ghana-2027')).toBeInViewport()
   })
 
-  test('member portal link opens login page', async ({ page }) => {
+  test('member portal link stays hidden until a member signs in', async ({ page }) => {
     await page.goto('/')
-    await page
-      .locator('div.bg-pcna-green.text-sm')
-      .getByRole('link', { name: 'Member Portal' })
-      .click()
-    await expect(page).toHaveURL(/\/portal\/login/)
-    await expect(page.getByRole('heading', { name: 'Member Portal' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Member Portal' })).toHaveCount(0)
   })
 })

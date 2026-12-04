@@ -21,26 +21,30 @@ async function pickSearchableOption(
   await page.getByRole('option', { name: optionLabel, exact: true }).click()
 }
 
-async function selectStateOrRegion(form: ReturnType<Page['locator']>) {
+async function selectStateOrRegion(form: ReturnType<Page['locator']>, region = 'Maryland') {
   const stateField = form.getByPlaceholder('State / Province / Region')
   if (await stateField.isVisible()) {
-    await stateField.fill('Maryland')
+    await stateField.fill(region)
     return
   }
 
-  await pickSearchableOption(form, 'state-residence-select', 'Maryland')
+  await pickSearchableOption(form, 'state-residence-select', region)
 }
 
 export async function fillMembershipFormStep1(
   form: ReturnType<Page['locator']>,
   email = 'jane.doe@example.com',
+  phone?: { codeLabel: string; number: string; residence?: string; region?: string },
 ) {
   await form.getByRole('radio', { name: 'Ms' }).check()
   await form.getByPlaceholder('First name').fill('Jane')
   await form.getByPlaceholder('Last name').fill('Doe')
-  await pickSearchableOption(form, 'country-residence-select', 'United States')
-  await selectStateOrRegion(form)
-  await form.getByPlaceholder('Phone number').fill('3015550100')
+  await pickSearchableOption(form, 'country-residence-select', phone?.residence ?? 'United States')
+  await selectStateOrRegion(form, phone?.region)
+  if (phone) {
+    await pickSearchableOption(form, 'phone-code-select', phone.codeLabel)
+  }
+  await form.getByPlaceholder('Phone number').fill(phone?.number ?? '3015550100')
   await form.getByPlaceholder('your@email.com').fill(email)
   await form.locator('#membership-password').fill('SecurePass123!')
   await form.locator('#membership-confirm-password').fill('SecurePass123!')

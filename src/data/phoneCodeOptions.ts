@@ -1,5 +1,5 @@
 import { getCountryCallingCode, type CountryCode } from 'libphonenumber-js'
-import { COUNTRIES } from './countries'
+import { AFRICAN_COUNTRIES, COUNTRIES } from './countries'
 import { getCountryIsoCode } from './countryIsoCodes'
 
 const PRIORITY_COUNTRIES: ReadonlySet<(typeof COUNTRIES)[number]> = new Set([
@@ -51,6 +51,17 @@ export const PHONE_CODE_OPTIONS: PhoneCodeOption[] = (() => {
 })()
 
 const phoneCodeByIso = new Map(PHONE_CODE_OPTIONS.map((option) => [option.value, option]))
+
+function countryNameFromPhoneLabel(label: string) {
+  return label.replace(/\s\([^)]+\)$/, '')
+}
+
+export function phoneCodeOptions(africanOnly: boolean): PhoneCodeOption[] {
+  if (!africanOnly) return PHONE_CODE_OPTIONS
+  return PHONE_CODE_OPTIONS.filter((option) =>
+    AFRICAN_COUNTRIES.has(countryNameFromPhoneLabel(option.label) as (typeof COUNTRIES)[number]),
+  )
+}
 
 export function callingCodeForIso(iso: string): string {
   return phoneCodeByIso.get(iso)?.callingCode ?? ''

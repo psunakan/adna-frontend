@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { MembershipForm } from '../components/MembershipForm'
-import { currentTimeZone, isAfricanTimezone } from '../lib/africanTimezone'
+import {
+  AFRICA_PREMIUM_COMPLIMENTARY_ENABLED,
+  currentTimeZone,
+  isAfricanTimezone,
+} from '../lib/africanTimezone'
 
 const REASONS = [
   {
@@ -34,6 +38,7 @@ function scrollToForm() {
 
 export function MembershipPage() {
   const [africanTimezone] = useState(() => isAfricanTimezone(currentTimeZone()))
+  const premiumComplimentary = africanTimezone && AFRICA_PREMIUM_COMPLIMENTARY_ENABLED
 
   return (
     <section id="membership" className="animate-fade-in">
@@ -118,7 +123,7 @@ export function MembershipPage() {
                   margin: '0 0 1.25rem',
                 }}
               >
-                {africanTimezone ? 'Africa · Free' : 'Diaspora · $75/yr'}
+                {africanTimezone ? 'Free for African members only' : 'Diaspora · $75/yr'}
               </p>
               <h3
                 className="font-heading font-black uppercase tracking-wide"
@@ -146,13 +151,15 @@ export function MembershipPage() {
                   </span>
                 )}
               </div>
-              <ul className="mem-feat">
-                <li>Support for capacity strengthening efforts</li>
-                <li>Advance professional career through educational offerings (CPD eligible)</li>
-                <li>Expedite Ghana nursing licence application</li>
-                <li>Expand professional network</li>
-                <li>Support medical outreach projects</li>
-              </ul>
+              {!africanTimezone && (
+                <ul className="mem-feat">
+                  <li>Support for capacity strengthening efforts</li>
+                  <li>Advance professional career through educational offerings (CPD eligible)</li>
+                  <li>Expedite Ghana nursing licence application</li>
+                  <li>Expand professional network</li>
+                  <li>Support medical outreach projects</li>
+                </ul>
+              )}
               <button
                 type="button"
                 className="mem-tier-btn mem-tier-btn--dark"
@@ -180,7 +187,7 @@ export function MembershipPage() {
                   margin: '0 0 1.25rem',
                 }}
               >
-                {africanTimezone ? 'Africa · Free' : 'Diaspora · $150/yr'}
+                {premiumComplimentary ? 'Free for African members only' : 'Diaspora · $150/yr'}
               </p>
               <h3
                 className="font-heading font-black uppercase tracking-wide"
@@ -200,9 +207,9 @@ export function MembershipPage() {
                   data-testid="premium-membership-price"
                   style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1 }}
                 >
-                  {africanTimezone ? 'Free' : '$150'}
+                  {premiumComplimentary ? 'Free' : '$150'}
                 </span>
-                {!africanTimezone && (
+                {!premiumComplimentary && (
                   <span style={{ fontWeight: 300, color: '#ffffff', fontSize: '0.95rem' }}>
                     /year
                   </span>
@@ -241,10 +248,7 @@ export function MembershipPage() {
             }}
           >
             {africanTimezone ? (
-              <>
-                Membership is free while your device timezone is in Africa. Professional and Premium
-                both register at no cost.
-              </>
+              <>Free for African members only.</>
             ) : (
               <>
                 Professional Membership: <strong style={{ fontWeight: 600 }}>$75/year</strong>

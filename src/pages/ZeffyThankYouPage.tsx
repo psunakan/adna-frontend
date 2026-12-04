@@ -189,7 +189,7 @@ export function ZeffyThankYouPage() {
             {complimentary.membershipLabel} membership is active at no cost.
           </p>
           <p className="zeffy-thank-you__copy">
-            People registering from an African timezone join free. A confirmation email is on its
+            Professional membership is free for African members only. A confirmation email is on its
             way. Sign in with {complimentary.email} to open the member portal.
           </p>
           <ThankYouActions
