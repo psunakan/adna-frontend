@@ -531,8 +531,8 @@ export function MembershipForm() {
     setDuplicateEmail(false)
 
     try {
-      const { membershipType } = data
-      if (membershipType !== 'diaspora' && membershipType !== 'premium') {
+      const selectedMembershipType = data.membershipType
+      if (selectedMembershipType !== 'diaspora' && selectedMembershipType !== 'premium') {
         throw new Error('Please select a membership type.')
       }
 
@@ -559,7 +559,7 @@ export function MembershipForm() {
         specialties: data.specialties,
         position_title: data.positionTitle,
         practice_setting: data.practiceSetting,
-        membership_type: membershipType,
+        membership_type: selectedMembershipType,
       })
 
       clearMembershipFormDraft()
@@ -568,7 +568,7 @@ export function MembershipForm() {
         clearPendingCheckout()
         saveComplimentaryRegistration({
           firstName: result.firstName,
-          membershipLabel: membershipChoiceLabel(membershipType, true),
+          membershipLabel: membershipChoiceLabel(selectedMembershipType, true),
           email: result.email,
         })
         toast.success('Membership activated. Welcome to A-DNA.')
@@ -580,7 +580,7 @@ export function MembershipForm() {
       savePendingCheckout({
         token: result.checkoutToken,
         email: data.email.trim().toLowerCase(),
-        tier: membershipType,
+        tier: selectedMembershipType,
         firstName: data.firstName,
       })
 
