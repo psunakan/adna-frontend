@@ -1,0 +1,79 @@
+name: Auto Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+
+permissions:
+  pull-requests: write
+  contents: write
+
+jobs:
+  auto-review:
+    if: github.actor != 'psunakan' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      BASE_REF: ${{ github.base_ref }}
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: List changed files
+        id: diff
+        run: |
+          git fetch origin "$BASE_REF" --depth=1
+          CHANGED_FILES=$(git diff --name-only "origin/$BASE_REF...HEAD")
+          echo "Changed files:"
+          echo "$CHANGED_FILES"
+          {
+            echo "files<<EOF2"
+            echo "$CHANGED_FILES"
+            echo "EOF2"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check for protected paths
+        id: check
+        run: |
+          PROTECTED_PATTERNS=(
+            "^\.github/"
+            "^vercel\.json$"
+            "^package\.json$"
+            "^package-lock\.json$"
+            "^\.vercelignore$"
+            "^\.env"
+            "^vite\.config\."
+            "^next\.config\."
+            "^index\.html$"
+            "^public/humans\.txt$"
+          )
+
+          IS_PROTECTED="false"
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            for pattern in "${PROTECTED_PATTERNS[@]}"; do
+              if echo "$file" | grep -qE "$pattern"; then
+                echo "Protected path touched: $file (matched: $pattern)"
+                IS_PROTECTED="true"
+              fi
+            done
+          done <<< "${{ steps.diff.outputs.files }}"
+
+          echo "protected=$IS_PROTECTED" >> "$GITHUB_OUTPUT"
+
+      - name: Request manual review (protected paths touched)
+        if: steps.check.outputs.protected == 'true'
+        run: |
+          gh label create "needs-manual-review" --color "d93f0b" --description "Touches protected repo/CI/build config - needs Paul's manual review" --force || true
+          gh pr edit "$PR_NUMBER" --add-label "needs-manual-review"
+          gh pr review "$PR_NUMBER" --request-changes -b "This PR touches protected repo, CI, build/Vercel configuration, or site attribution metadata (index.html / humans.txt) and needs Paul's manual review before merging."
+
+      - name: Auto-approve and enable auto-merge (no protected paths touched)
+        if: steps.check.outputs.protected == 'false'
+        run: |
+          gh pr review "$PR_NUMBER" --approve -b "Auto-approved: no changes to protected repo, CI, or build/Vercel files."
+          gh pr merge "$PR_NUMBER" --auto --squash
