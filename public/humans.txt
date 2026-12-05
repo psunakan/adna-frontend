@@ -1,0 +1,12 @@
+/* TEAM */
+Design & Development: Forge Sync Systems
+Site: https://a-dna.org
+Contact: info@forgesyncsystems.com
+
+/* THANKS */
+African-Diaspora Nursing Alliance (A-DNA)
+
+/* SITE */
+Last update: 2026/12/05
+Standards: HTML5, CSS3
+Components: React, Vite, TypeScript, TanStack Router, Supabase
