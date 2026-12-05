@@ -1,5 +1,5 @@
 import { callingCodeForIso } from '../data/phoneCodeOptions'
-import { currentTimeZone, isAfricanTimezone } from './africanTimezone'
+import { currentTimeZone, isComplimentaryAfricanMembership } from './africanTimezone'
 import { formatMemberPhoneE164 } from './phoneNumber'
 import { isSupabaseConfigured, supabase } from './supabase'
 import { createMembershipCheckout } from './membershipCheckout'
@@ -134,7 +134,7 @@ export async function submitMembershipApplication(
   }
 
   const timeZone = currentTimeZone()
-  if (isAfricanTimezone(timeZone)) {
+  if (isComplimentaryAfricanMembership(timeZone, membershipType)) {
     const { data: rpcData, error: complimentaryError } = await supabase.rpc(
       'complete_complimentary_african_membership',
       {

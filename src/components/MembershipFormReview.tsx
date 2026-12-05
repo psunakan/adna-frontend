@@ -104,7 +104,7 @@ export function MembershipFormReview({
       <h3>Review &amp; Submit</h3>
       <p>
         {complimentary
-          ? 'Please review your information. Membership is free in your timezone. Submitting activates your account so you can sign in to the member portal.'
+          ? 'Please review your information. Professional membership is free for African members only. Submitting activates your account so you can sign in to the member portal.'
           : "Please review your information. When you continue, your application will be saved and you'll complete membership payment securely on Zeffy. Use the same email on Zeffy as shown below."}
       </p>
 

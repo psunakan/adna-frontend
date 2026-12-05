@@ -188,21 +188,36 @@ test.describe('African timezone membership', () => {
     await page.goto('/membership')
 
     await expect(page.getByTestId('professional-membership-price')).toHaveText('Free')
-    await expect(page.getByTestId('premium-membership-price')).toHaveText('Free')
+    await expect(page.getByTestId('premium-membership-price')).toHaveText('$150')
     await expect(page.getByTestId('membership-timezone-pricing')).toContainText(
-      'free while your device timezone is in Africa',
+      'Free for African members only',
     )
 
     await mockComplimentaryAfricanRegistration(page)
     const form = page.locator('#membership-form')
     await form.scrollIntoViewIfNeeded()
-    await fillMembershipFormStep1(form)
+    await form.getByTestId('phone-code-select').click()
+    await page.getByTestId('phone-code-select-search').fill('United')
+    await expect(page.getByRole('option', { name: 'United States (+1)', exact: true })).toHaveCount(
+      0,
+    )
+    await page.keyboard.press('Escape')
+    await form.getByTestId('country-residence-select').click()
+    await page.getByTestId('country-residence-select-search').fill('United')
+    await expect(page.getByRole('option', { name: 'United States', exact: true })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await fillMembershipFormStep1(form, 'jane.doe@example.com', {
+      residence: 'Ghana',
+      region: 'Greater Accra',
+      codeLabel: 'Ghana (+233)',
+      number: '244123456',
+    })
     await fillMembershipFormStep2(form)
     await fillMembershipFormStep3(form)
 
     await expect(form.getByRole('heading', { name: 'Membership Type' })).toBeVisible()
     await expect(form.getByTestId('membership-timezone-note')).toContainText(
-      'No payment is required',
+      'Free for African members only',
     )
     await form.getByTestId('membership-type-select').click()
     await page.getByRole('option', { name: 'Professional Membership (Free)', exact: true }).click()

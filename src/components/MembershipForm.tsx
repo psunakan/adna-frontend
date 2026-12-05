@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   useForm,
@@ -10,12 +10,14 @@ import {
 } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import toast from 'react-hot-toast'
-import { COUNTRIES, STATE_DATA } from '../data/countries'
+import { AFRICAN_COUNTRIES, COUNTRIES, STATE_DATA } from '../data/countries'
 import { getCountryIsoCode } from '../data/countryIsoCodes'
 import {
   currentTimeZone,
   isAfricanTimezone,
+  isComplimentaryAfricanMembership,
   membershipChoiceLabel,
+  membershipTimezoneNote,
   membershipTypeOptions,
 } from '../lib/africanTimezone'
 import {
@@ -45,9 +47,12 @@ import { MembershipFormStepper } from './MembershipFormStepper'
 import { MembershipFormReview } from './MembershipFormReview'
 import { PasswordField } from './form/PasswordField'
 import { SearchableSelect, type SearchableSelectOption } from './form/SearchableSelect'
-import { PHONE_CODE_OPTIONS } from '../data/phoneCodeOptions'
+import { phoneCodeOptions } from '../data/phoneCodeOptions'
 
 const COUNTRY_OPTIONS = COUNTRIES.map((country) => ({ value: country, label: country }))
+const AFRICAN_COUNTRY_OPTIONS = COUNTRIES.filter((country) => AFRICAN_COUNTRIES.has(country)).map(
+  (country) => ({ value: country, label: country }),
+)
 
 const EDUCATION_OPTIONS = ['Diploma', 'Bachelors', 'Masters', 'DNP', 'PhD', 'Other'].map(
   (value) => ({ value, label: value }),
@@ -297,7 +302,8 @@ export function MembershipForm() {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [duplicateEmail, setDuplicateEmail] = useState(false)
   const [resumedAt, setResumedAt] = useState<string | null>(null)
-  const [africanTimezone] = useState(() => isAfricanTimezone(currentTimeZone()))
+  const [timeZone] = useState(() => currentTimeZone())
+  const africanTimezone = isAfricanTimezone(timeZone)
   const progressReadyRef = useRef(false)
 
   const {
@@ -344,13 +350,17 @@ export function MembershipForm() {
     }
   }
 
-  const typeOptions = membershipTypeOptions(africanTimezone)
+  const phoneCodeChoices = useMemo(() => phoneCodeOptions(africanTimezone), [africanTimezone])
+  const countryResidenceOptions = africanTimezone ? AFRICAN_COUNTRY_OPTIONS : COUNTRY_OPTIONS
+  const typeOptions = membershipTypeOptions(timeZone)
   const showSpeciality = watch('showSpeciality')
   const countryResidence = watch('countryResidence')
   const countryPractice = watch('countryPractice')
   const licences = watch('licences')
   const duplicateEmailValue = watch('email')
   const specialties = watch('specialties')
+  const membershipType = watch('membershipType')
+  const complimentary = isComplimentaryAfricanMembership(timeZone, membershipType)
   const formValues = watch()
 
   useEffect(() => {
@@ -369,6 +379,26 @@ export function MembershipForm() {
     }
     progressReadyRef.current = true
   }, [reset])
+
+  useEffect(() => {
+    if (!africanTimezone) return
+    const current = getValues('phoneCode')
+    if (current && !phoneCodeChoices.some((option) => option.value === current)) {
+      setValue('phoneCode', '', { shouldDirty: true, shouldValidate: false })
+    }
+    const residence = getValues('countryResidence')
+    if (residence && !AFRICAN_COUNTRIES.has(residence as (typeof COUNTRIES)[number])) {
+      setValue('countryResidence', '', { shouldDirty: true, shouldValidate: false })
+      setValue('stateResidence', '', { shouldDirty: true, shouldValidate: false })
+    }
+  }, [
+    africanTimezone,
+    formValues.phoneCode,
+    formValues.countryResidence,
+    getValues,
+    phoneCodeChoices,
+    setValue,
+  ])
 
   useEffect(() => {
     if (!progressReadyRef.current) return undefined
@@ -501,8 +531,8 @@ export function MembershipForm() {
     setDuplicateEmail(false)
 
     try {
-      const { membershipType } = data
-      if (membershipType !== 'diaspora' && membershipType !== 'premium') {
+      const selectedMembershipType = data.membershipType
+      if (selectedMembershipType !== 'diaspora' && selectedMembershipType !== 'premium') {
         throw new Error('Please select a membership type.')
       }
 
@@ -529,7 +559,7 @@ export function MembershipForm() {
         specialties: data.specialties,
         position_title: data.positionTitle,
         practice_setting: data.practiceSetting,
-        membership_type: membershipType,
+        membership_type: selectedMembershipType,
       })
 
       clearMembershipFormDraft()
@@ -538,7 +568,7 @@ export function MembershipForm() {
         clearPendingCheckout()
         saveComplimentaryRegistration({
           firstName: result.firstName,
-          membershipLabel: membershipChoiceLabel(membershipType, true),
+          membershipLabel: membershipChoiceLabel(selectedMembershipType, true),
           email: result.email,
         })
         toast.success('Membership activated. Welcome to A-DNA.')
@@ -550,7 +580,7 @@ export function MembershipForm() {
       savePendingCheckout({
         token: result.checkoutToken,
         email: data.email.trim().toLowerCase(),
-        tier: membershipType,
+        tier: selectedMembershipType,
         firstName: data.firstName,
       })
 
@@ -714,13 +744,16 @@ export function MembershipForm() {
                             shouldDirty: true,
                           })
                           const phoneCountryIso = getCountryIsoCode(country)
-                          if (phoneCountryIso) {
+                          if (
+                            phoneCountryIso &&
+                            phoneCodeChoices.some((option) => option.value === phoneCountryIso)
+                          ) {
                             setValue('phoneCode', phoneCountryIso)
                             void trigger('phone')
                           }
                           void trigger('countryResidence')
                         }}
-                        options={COUNTRY_OPTIONS}
+                        options={countryResidenceOptions}
                         placeholder="Select country"
                         searchPlaceholder="Search countries…"
                         hasError={!!errors.countryResidence}
@@ -768,7 +801,7 @@ export function MembershipForm() {
                             field.onChange(value)
                             void trigger('phone')
                           }}
-                          options={PHONE_CODE_OPTIONS}
+                          options={phoneCodeChoices}
                           placeholder="Select code"
                           searchPlaceholder="Search country or code…"
                           hasError={!!errors.phoneCode}
@@ -1261,7 +1294,7 @@ export function MembershipForm() {
                 </h3>
                 <p style={{ fontSize: '0.85rem', color: '#6b7280', marginBottom: '1.5rem' }}>
                   {africanTimezone
-                    ? 'Your device timezone is in Africa, so Professional and Premium membership are free.'
+                    ? 'Professional membership is free for African members only.'
                     : 'Choose Professional ($75/year) or Premium ($150/year) membership.'}
                 </p>
 
@@ -1284,9 +1317,7 @@ export function MembershipForm() {
                     style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.5rem' }}
                     data-testid="membership-timezone-note"
                   >
-                    {africanTimezone
-                      ? 'No payment is required. Your membership is activated when you submit.'
-                      : 'Membership outside African timezones is paid in US dollars at checkout.'}
+                    {membershipTimezoneNote(timeZone, membershipType)}
                   </p>
                 </div>
 
@@ -1328,7 +1359,7 @@ export function MembershipForm() {
             {step === 5 && (
               <MembershipFormReview
                 values={formValues}
-                complimentary={africanTimezone}
+                complimentary={complimentary}
                 onEdit={startEditing}
                 submitError={submitError}
                 submitting={submitting}

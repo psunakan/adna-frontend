@@ -351,31 +351,7 @@ export function MainNav() {
                   My Profile
                 </span>
               </div>
-            ) : (
-              <Link
-                to="/portal/login"
-                onClick={closeAnd()}
-                className="hover:text-[#c0392b]"
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  textAlign: 'left',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: '9px 16px',
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                  color: '#6b7280',
-                  whiteSpace: 'nowrap',
-                  textDecoration: 'none',
-                }}
-              >
-                Member Portal
-              </Link>
-            )}
+            ) : null}
             <button
               type="button"
               onClick={closeAnd(openContactDrawer)}

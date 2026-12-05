@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(8);
+select plan(9);
 
 select ok(
   public.is_african_timezone('Africa/Accra'),
@@ -95,6 +95,37 @@ select is(
   ),
   0::bigint,
   'no dues are recorded for a deactivated member'
+);
+
+insert into public.members (
+  id,
+  first_name,
+  last_name,
+  phone_number,
+  country_residence,
+  email,
+  membership_type_id,
+  is_active
+) values (
+  '44444444-4444-4444-4444-444444444444'::uuid,
+  'Kwame',
+  'Asante',
+  '+2335550101',
+  'Ghana',
+  'africa-premium@test.adna.org',
+  '56f6be17-ebcd-43ca-9dc6-0e2545e88cac'::uuid,
+  false
+);
+
+select is(
+  (
+    public.complete_complimentary_african_membership(
+      'africa-premium@test.adna.org',
+      'Africa/Accra'
+    )->>'success'
+  )::boolean,
+  false,
+  'complimentary activation does not cover Premium while that offer is off'
 );
 
 select * from finish();
