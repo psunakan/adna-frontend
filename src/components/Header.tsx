@@ -352,7 +352,8 @@ export function MainNav() {
                   My Profile
                 </span>
               </div>
-            ) : !isLoading ? (
+            ) : null}
+            {!isAuthenticated && !isLoading ? (
               <Link
                 to={PORTAL_LOGIN_PATH}
                 onClick={closeAnd()}
