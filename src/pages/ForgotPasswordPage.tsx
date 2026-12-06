@@ -73,7 +73,7 @@ export function ForgotPasswordPage() {
             className="font-heading"
             style={{
               fontSize: 'clamp(2rem, 4vw, 2.75rem)',
-              fontWeight: 900,
+              fontWeight: 800,
               color: '#0D3D2B',
               marginBottom: '0.5rem',
             }}

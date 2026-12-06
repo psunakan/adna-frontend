@@ -26,9 +26,9 @@ export function Footer() {
           </div>
         </div>
         <div className="pt-2" style={{ borderTop: '1px solid rgba(255,255,255,0.15)' }}>
-          <div className="text-center w-full mt-2 opacity-60 text-[10px] uppercase tracking-widest">
-            &copy; 2026 A-DNA. Designed by Forge Sync
-          </div>
+          <p className="mt-2 text-center text-[11px] font-normal normal-case tracking-normal opacity-75">
+            &copy; 2026 A-DNA. Designed by Forge Sync. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>

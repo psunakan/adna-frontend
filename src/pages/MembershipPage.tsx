@@ -141,7 +141,7 @@ export function MembershipPage() {
               >
                 <span
                   data-testid="professional-membership-price"
-                  style={{ fontSize: '3.5rem', fontWeight: 900, color: '#0D3D2B', lineHeight: 1 }}
+                  style={{ fontSize: '3.5rem', fontWeight: 800, color: '#0D3D2B', lineHeight: 1 }}
                 >
                   {africanTimezone ? 'Free' : '$75'}
                 </span>
@@ -205,7 +205,7 @@ export function MembershipPage() {
               >
                 <span
                   data-testid="premium-membership-price"
-                  style={{ fontSize: '3.5rem', fontWeight: 900, color: '#fff', lineHeight: 1 }}
+                  style={{ fontSize: '3.5rem', fontWeight: 800, color: '#fff', lineHeight: 1 }}
                 >
                   {premiumComplimentary ? 'Free' : '$150'}
                 </span>
@@ -278,7 +278,7 @@ export function MembershipPage() {
                   style={{
                     display: 'block',
                     fontSize: '2.5rem',
-                    fontWeight: 900,
+                    fontWeight: 800,
                     color: '#a80000',
                     lineHeight: 1,
                     marginBottom: '0.75rem',
@@ -289,7 +289,7 @@ export function MembershipPage() {
                 <h4
                   className="font-heading text-xl"
                   style={{
-                    fontWeight: 900,
+                    fontWeight: 800,
                     textTransform: 'uppercase',
                     letterSpacing: '0.04em',
                     color: '#116b53',

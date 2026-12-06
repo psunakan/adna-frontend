@@ -69,7 +69,7 @@ export function ContactDrawerProvider({ children }: { children: ReactNode }) {
             <h3
               className="font-heading"
               style={{
-                fontWeight: 900,
+                fontWeight: 800,
                 fontSize: '1.375rem',
                 textTransform: 'uppercase',
                 letterSpacing: '0.12em',

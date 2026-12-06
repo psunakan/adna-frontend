@@ -161,7 +161,7 @@ export function PortalDashboardPage() {
                 name={profile.first_name}
                 tier={membershipTier}
                 badgeSize={26}
-                nameStyle={{ fontWeight: 900 }}
+                nameStyle={{ fontWeight: 800 }}
               />
             </h1>
             <p className="portal-hero__subtitle">
