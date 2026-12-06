@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { MembershipBadge } from './MembershipBadge'
 import { useMemberAuth } from '../lib/MemberAuthProvider'
 import { getMemberInitials } from '../lib/memberInitials'
-import { PORTAL_PATH } from '../lib/memberAuth'
+import { PORTAL_LOGIN_PATH, PORTAL_PATH } from '../lib/memberAuth'
 import { normalizeMembershipTier } from '../lib/membershipTier'
 
 type Variant = 'light' | 'dark'
@@ -13,6 +13,8 @@ type Props = {
   size?: 'sm' | 'md'
   onNavigate?: () => void
   className?: string
+  /** When false, signed-out visitors see nothing. Signed-in members still see their profile. */
+  showLoginLink?: boolean
 }
 
 const sizeStyles = {
@@ -26,12 +28,33 @@ export function MemberProfileButton({
   size = 'md',
   onNavigate,
   className = '',
+  showLoginLink = true,
 }: Props) {
   const { profile, isAuthenticated, isLoading } = useMemberAuth()
   const { circle, fontSize } = sizeStyles[size]
 
-  if (isLoading || !isAuthenticated || !profile) {
+  if (isLoading) {
     return null
+  }
+
+  if (!isAuthenticated || !profile) {
+    if (!showLoginLink) return null
+    return (
+      <Link
+        to={PORTAL_LOGIN_PATH}
+        onClick={onNavigate}
+        className={`hover:underline ${className}`}
+        style={{
+          color: variant === 'light' ? '#fff' : '#0D3D2B',
+          fontSize: variant === 'light' ? '0.875rem' : undefined,
+          fontWeight: variant === 'light' ? 400 : 700,
+          textDecoration: 'none',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        Log in
+      </Link>
+    )
   }
 
   const initials = getMemberInitials(profile.first_name, profile.last_name)

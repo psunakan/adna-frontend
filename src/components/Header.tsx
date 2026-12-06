@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { MailIcon, PhoneIcon, useContactDrawer } from './ContactDrawer'
 import { MemberProfileButton } from './MemberProfileButton'
 import { useMemberAuth } from '../lib/MemberAuthProvider'
+import { PORTAL_LOGIN_PATH } from '../lib/memberAuth'
 import { CONFERENCE_HUB_LINK } from '../lib/navLinks'
 
 const NAV_LINKS = [
@@ -109,7 +110,7 @@ export function TopBar() {
 export function MainNav() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const { open: openContactDrawer } = useContactDrawer()
-  const { isAuthenticated, profile } = useMemberAuth()
+  const { isAuthenticated, isLoading, profile } = useMemberAuth()
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : ''
@@ -172,7 +173,7 @@ export function MainNav() {
               >
                 Donate
               </Link>
-              <MemberProfileButton variant="dark" className="ml-2" />
+              <MemberProfileButton variant="dark" className="ml-2" showLoginLink={false} />
             </div>
 
             {/* Mobile: profile + hamburger */}
@@ -351,6 +352,30 @@ export function MainNav() {
                   My Profile
                 </span>
               </div>
+            ) : !isLoading ? (
+              <Link
+                to={PORTAL_LOGIN_PATH}
+                onClick={closeAnd()}
+                className="hover:text-[#c0392b]"
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  textAlign: 'left',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: '9px 16px',
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  color: '#6b7280',
+                  whiteSpace: 'nowrap',
+                  textDecoration: 'none',
+                }}
+              >
+                Log in
+              </Link>
             ) : null}
             <button
               type="button"
