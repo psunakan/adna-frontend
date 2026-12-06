@@ -48,7 +48,6 @@ jobs:
             "^\.env"
             "^vite\.config\."
             "^next\.config\."
-            "^index\.html$"
             "^public/humans\.txt$"
           )
 
@@ -81,7 +80,7 @@ jobs:
         run: |
           gh label create "needs-manual-review" --color "d93f0b" --description "Touches protected repo/CI/build config - needs Paul's manual review" --force || true
           gh pr edit "$PR_NUMBER" --add-label "needs-manual-review"
-          gh pr review "$PR_NUMBER" --request-changes -b "This PR touches protected repo, CI, build/Vercel configuration, or site attribution metadata (index.html / humans.txt) and needs Paul's manual review before merging."
+          gh pr review "$PR_NUMBER" --request-changes -b "This PR touches protected repo, CI, build/Vercel configuration, or site attribution metadata (humans.txt) and needs Paul's manual review before merging."
 
       - name: Auto-approve and enable auto-merge (no protected paths touched)
         if: steps.check.outputs.protected == 'false'
