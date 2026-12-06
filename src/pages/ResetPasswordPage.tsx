@@ -81,7 +81,7 @@ export function ResetPasswordPage() {
         <div style={{ maxWidth: 480, margin: '0 auto', textAlign: 'center' }}>
           <h1
             className="font-heading"
-            style={{ fontSize: '2rem', fontWeight: 900, color: '#0D3D2B' }}
+            style={{ fontSize: '2rem', fontWeight: 800, color: '#0D3D2B' }}
           >
             Invalid reset link
           </h1>
@@ -107,7 +107,7 @@ export function ResetPasswordPage() {
             className="font-heading"
             style={{
               fontSize: 'clamp(2rem, 4vw, 2.75rem)',
-              fontWeight: 900,
+              fontWeight: 800,
               color: '#0D3D2B',
               marginBottom: '0.5rem',
             }}

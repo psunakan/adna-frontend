@@ -54,7 +54,7 @@ export function PillarsSection() {
                       background: active === p.id ? '#116b53' : '#e2e8f0',
                       color: active === p.id ? '#fff' : '#64748b',
                       fontFamily: 'var(--font-heading)',
-                      fontWeight: 900,
+                      fontWeight: 800,
                       fontSize: '1.2rem',
                       display: 'flex',
                       alignItems: 'center',
@@ -118,7 +118,7 @@ export function PillarsSection() {
                 <h2
                   className="font-heading"
                   style={{
-                    fontWeight: 900,
+                    fontWeight: 800,
                     fontSize: '2.2rem',
                     color: '#fff',
                     textTransform: 'uppercase',

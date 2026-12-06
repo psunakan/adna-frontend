@@ -19,7 +19,7 @@ export function HomePage() {
           <div className="text-white hero-text-shadow text-center max-w-5xl mx-auto">
             <h1
               className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black leading-tight mb-3"
-              style={{ fontWeight: 900 }}
+              style={{ fontWeight: 800 }}
             >
               Advancing Global Health
             </h1>
@@ -83,28 +83,7 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="w-full overflow-hidden" style={{ height: 40, margin: '1rem 0' }}>
-            <svg
-              viewBox="0 0 1200 40"
-              preserveAspectRatio="none"
-              style={{ width: '100%', height: 40 }}
-            >
-              <path
-                d="M0,20 C200,40 400,0 600,20 C800,40 1000,0 1200,20 L1200,40 L0,40 Z"
-                fill="#c0392b"
-                opacity="0.12"
-              />
-              <path
-                d="M0,20 C200,40 400,0 600,20 C800,40 1000,0 1200,20"
-                fill="none"
-                stroke="#c0392b"
-                strokeWidth="2.5"
-                opacity="0.75"
-              />
-            </svg>
-          </div>
-
-          <div className="flex flex-col lg:flex-row items-stretch mt-2">
+          <div className="flex flex-col lg:flex-row items-stretch mt-10">
             <div className="lg:w-1/2">
               <img
                 src="/Pictures/Homepage3.jpeg"
@@ -115,7 +94,7 @@ export function HomePage() {
             <div className="lg:w-1/2 flex flex-col justify-center" style={{ padding: '3rem 2rem' }}>
               <h3
                 className="font-heading text-2xl sm:text-3xl md:text-4xl font-black mb-4"
-                style={{ color: '#0a3d2e', fontWeight: 900 }}
+                style={{ color: '#0a3d2e', fontWeight: 800 }}
               >
                 Linking and Advancing African Nurses and Midwives Globally
               </h3>
@@ -129,8 +108,7 @@ export function HomePage() {
               </p>
               <Link
                 to="/about"
-                className="inline-block px-8 py-3 rounded-md font-heading uppercase tracking-wider transition-all duration-300 hover:bg-[#0a3d2e] hover:text-white"
-                style={{ border: '2px solid #0a3d2e', color: '#0a3d2e', fontWeight: 900 }}
+                className="inline-block rounded-md border-2 border-[#0a3d2e] px-8 py-3 font-heading text-sm font-black uppercase tracking-wider text-[#0a3d2e] transition-colors duration-300 hover:bg-[#0a3d2e] hover:text-white active:bg-[#0a3d2e] active:text-white"
               >
                 Explore Our Mission &rarr;
               </Link>
@@ -189,17 +167,17 @@ export function HomePage() {
           <div className="grid md:grid-cols-3 gap-8 items-stretch">
             {[
               {
-                img: '/Pictures/Homepage1.jpeg',
+                img: '/Pictures/global-connectivity.jpg',
                 title: 'Global Connectivity',
                 text: 'We connect African nurses and midwives across the diaspora, building a professional network that transcends borders. Through knowledge sharing, mentorship, and collaborative advocacy, we amplify African nursing voices on a truly international scale.',
               },
               {
-                img: '/Pictures/Homepage4.jpeg',
+                img: '/Pictures/advancement-nurses-midwives.jpg',
                 title: 'Advancement of Nurses and Midwives',
                 text: 'We champion the professional growth of African nurses and midwives, addressing a critical gap in the face of a global nursing shortage and the longstanding underrepresentation of African perspectives in healthcare leadership.',
               },
               {
-                img: '/Pictures/Communtyimpact.jpeg',
+                img: '/Pictures/global-health-impact.jpg',
                 title: 'Global Health Impact',
                 text: "By elevating African nurses and midwives, A-DNA strengthens the communities that need it most. We believe that when African nurses and midwives thrive, the world's most underserved populations receive the quality care they deserve.",
               },
@@ -217,7 +195,7 @@ export function HomePage() {
                 />
                 <h3
                   className="font-heading text-xl mb-3"
-                  style={{ fontWeight: 900, color: '#116b53' }}
+                  style={{ fontWeight: 800, color: '#116b53' }}
                 >
                   {card.title}
                 </h3>
