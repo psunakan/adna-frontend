@@ -52,16 +52,27 @@ jobs:
             "^public/humans\.txt$"
           )
 
-          IS_PROTECTED="false"
+          FILE_COUNT=0
+          MATCHED="false"
           while IFS= read -r file; do
             [ -z "$file" ] && continue
+            FILE_COUNT=$((FILE_COUNT + 1))
             for pattern in "${PROTECTED_PATTERNS[@]}"; do
               if echo "$file" | grep -qE "$pattern"; then
                 echo "Protected path touched: $file (matched: $pattern)"
-                IS_PROTECTED="true"
+                MATCHED="true"
               fi
             done
           done <<< "${{ steps.diff.outputs.files }}"
+
+          if [ "$FILE_COUNT" -eq 0 ]; then
+            echo "No changed files detected - failing safe, treating as protected."
+            IS_PROTECTED="true"
+          elif [ "$MATCHED" = "true" ]; then
+            IS_PROTECTED="true"
+          else
+            IS_PROTECTED="false"
+          fi
 
           echo "protected=$IS_PROTECTED" >> "$GITHUB_OUTPUT"
 
