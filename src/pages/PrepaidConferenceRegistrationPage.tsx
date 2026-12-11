@@ -27,6 +27,14 @@ type FormState = {
   additionalNotes: string
 }
 
+const inputStyle = {
+  border: '1px solid #cbd5e1',
+  borderRadius: 8,
+  padding: '0.7rem 0.8rem',
+  fontSize: '1rem',
+  color: '#0f172a',
+}
+
 const emptyForm: FormState = {
   firstName: '',
   middleInitial: '',
@@ -150,7 +158,11 @@ export function PrepaidConferenceRegistrationPage() {
 
         {invite && !done && (
           <form
-            onSubmit={(event) => void onSubmit(event)}
+            onSubmit={(event) => {
+              onSubmit(event).catch(() => {
+                setSubmitError('We could not save this registration.')
+              })
+            }}
             style={{
               marginTop: '2rem',
               background: '#fff',
@@ -297,12 +309,4 @@ function Field({
       />
     </label>
   )
-}
-
-const inputStyle = {
-  border: '1px solid #cbd5e1',
-  borderRadius: 8,
-  padding: '0.7rem 0.8rem',
-  fontSize: '1rem',
-  color: '#0f172a',
 }
