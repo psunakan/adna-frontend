@@ -115,6 +115,31 @@ export type Database = {
         Args: { p_email: string; p_timezone: string }
         Returns: Json
       }
+      get_prepaid_conference_invite: {
+        Args: { p_token: string }
+        Returns: Json
+      }
+      complete_prepaid_conference_registration: {
+        Args: {
+          p_token: string
+          p_first_name: string
+          p_middle_initial: string
+          p_last_name: string
+          p_phone: string
+          p_professional_role: string
+          p_highest_degree: string
+          p_institution: string
+          p_department: string
+          p_is_student: boolean
+          p_country: string
+          p_state_region: string
+          p_city: string
+          p_dietary_requirements: string
+          p_accessibility_needs: string
+          p_additional_notes: string
+        }
+        Returns: Json
+      }
     }
   }
 }
