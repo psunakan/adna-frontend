@@ -114,7 +114,9 @@ export function PrepaidConferenceRegistrationPage() {
       style={{ background: '#f6f7f9', minHeight: 'calc(100vh - 180px)', padding: '3rem 1rem 6rem' }}
     >
       <div style={{ maxWidth: 760, margin: '0 auto' }}>
-        <p style={{ color: '#0D3D2B', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.8rem' }}>
+        <p
+          style={{ color: '#0D3D2B', fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.8rem' }}
+        >
           GHANA 2027
         </p>
         <h1
@@ -177,14 +179,22 @@ export function PrepaidConferenceRegistrationPage() {
               label="Ticket"
               value={`${registrationTypeLabel(invite.registrationType)} · ${formatPrepaidAmount(invite.amount, invite.currency)} paid`}
             />
-            <Field label="First name" value={form.firstName} onChange={(value) => update('firstName', value)} />
+            <Field
+              label="First name"
+              value={form.firstName}
+              onChange={(value) => update('firstName', value)}
+            />
             <Field
               label="Middle initial"
               value={form.middleInitial}
               required={false}
               onChange={(value) => update('middleInitial', value)}
             />
-            <Field label="Last name" value={form.lastName} onChange={(value) => update('lastName', value)} />
+            <Field
+              label="Last name"
+              value={form.lastName}
+              onChange={(value) => update('lastName', value)}
+            />
             <Field label="Phone" value={form.phone} onChange={(value) => update('phone', value)} />
             <Field
               label="Professional role"
@@ -207,7 +217,9 @@ export function PrepaidConferenceRegistrationPage() {
               required={false}
               onChange={(value) => update('department', value)}
             />
-            <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', color: '#0f172a' }}>
+            <label
+              style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', color: '#0f172a' }}
+            >
               <input
                 type="checkbox"
                 checked={form.isStudent}
@@ -215,7 +227,9 @@ export function PrepaidConferenceRegistrationPage() {
               />
               I am a student
             </label>
-            <label style={{ display: 'grid', gap: '0.35rem', color: '#334155', fontSize: '0.9rem' }}>
+            <label
+              style={{ display: 'grid', gap: '0.35rem', color: '#334155', fontSize: '0.9rem' }}
+            >
               Country
               <select
                 required
@@ -264,7 +278,11 @@ export function PrepaidConferenceRegistrationPage() {
               type="submit"
               disabled={submitting}
               className="bg-pcna-green text-white font-bold rounded-md"
-              style={{ border: 0, padding: '0.85rem 1.25rem', cursor: submitting ? 'wait' : 'pointer' }}
+              style={{
+                border: 0,
+                padding: '0.85rem 1.25rem',
+                cursor: submitting ? 'wait' : 'pointer',
+              }}
             >
               {submitting ? 'Saving…' : 'Finish registration'}
             </button>
