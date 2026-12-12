@@ -15,6 +15,7 @@ type FormState = {
   lastName: string
   phone: string
   professionalRole: string
+  professionalRoleOther: string
   highestDegree: string
   institution: string
   department: string
@@ -23,8 +24,58 @@ type FormState = {
   stateRegion: string
   city: string
   dietaryRequirements: string
+  dietaryOther: string
   accessibilityNeeds: string
+  accessibilityOther: string
   additionalNotes: string
+}
+
+const PROFESSIONAL_ROLES = [
+  ['registered_nurse', 'Registered Nurse (RN)'],
+  ['nurse_practitioner', 'Nurse Practitioner (NP)'],
+  ['certified_nurse_midwife', 'Certified Nurse-Midwife'],
+  ['physician', 'Physician (MD/DO)'],
+  ['pharmacist', 'Pharmacist'],
+  ['physician_associate', 'Physician Associate (PA)'],
+  ['researcher_scientist', 'Researcher / Scientist'],
+  ['student_trainee', 'Student / Trainee'],
+  ['policy_advocacy', 'Policy / Advocacy'],
+  ['community_health_worker', 'Community Health Worker'],
+  ['healthcare_administrator', 'Healthcare Administrator'],
+  ['other', 'Other (specify)'],
+] as const
+
+const DIETARY_REQUIREMENTS = [
+  ['none', 'None / No Restrictions'],
+  ['vegetarian', 'Vegetarian'],
+  ['vegan', 'Vegan'],
+  ['halal', 'Halal'],
+  ['kosher', 'Kosher'],
+  ['gluten_free', 'Gluten-Free'],
+  ['nut_allergy', 'Nut Allergy'],
+  ['other', 'Other (specify)'],
+] as const
+
+const ACCESSIBILITY_NEEDS = [
+  ['none', 'None'],
+  ['wheelchair', 'Wheelchair Access'],
+  ['sign_language', 'Sign Language Interpreter'],
+  ['closed_captioning', 'Closed Captioning'],
+  ['large_print', 'Large Print Materials'],
+  ['other', 'Other (specify)'],
+] as const
+
+function choiceLabel(options: readonly (readonly [string, string])[], value: string) {
+  return options.find(([key]) => key === value)?.[1] ?? value
+}
+
+function storedChoice(
+  options: readonly (readonly [string, string])[],
+  value: string,
+  other: string,
+) {
+  if (value === 'other') return `Other: ${other.trim()}`
+  return choiceLabel(options, value)
 }
 
 const inputStyle = {
@@ -41,6 +92,7 @@ const emptyForm: FormState = {
   lastName: '',
   phone: '',
   professionalRole: '',
+  professionalRoleOther: '',
   highestDegree: '',
   institution: '',
   department: '',
@@ -48,8 +100,10 @@ const emptyForm: FormState = {
   country: '',
   stateRegion: '',
   city: '',
-  dietaryRequirements: '',
-  accessibilityNeeds: '',
+  dietaryRequirements: 'none',
+  dietaryOther: '',
+  accessibilityNeeds: 'none',
+  accessibilityOther: '',
   additionalNotes: '',
 }
 
@@ -99,6 +153,21 @@ export function PrepaidConferenceRegistrationPage() {
     const result = await completePrepaidConferenceRegistration({
       token,
       ...form,
+      professionalRole: storedChoice(
+        PROFESSIONAL_ROLES,
+        form.professionalRole,
+        form.professionalRoleOther,
+      ),
+      dietaryRequirements: storedChoice(
+        DIETARY_REQUIREMENTS,
+        form.dietaryRequirements,
+        form.dietaryOther,
+      ),
+      accessibilityNeeds: storedChoice(
+        ACCESSIBILITY_NEEDS,
+        form.accessibilityNeeds,
+        form.accessibilityOther,
+      ),
     })
     setSubmitting(false)
     if ('error' in result) {
@@ -196,11 +265,20 @@ export function PrepaidConferenceRegistrationPage() {
               onChange={(value) => update('lastName', value)}
             />
             <Field label="Phone" value={form.phone} onChange={(value) => update('phone', value)} />
-            <Field
+            <SelectField
               label="Professional role"
               value={form.professionalRole}
+              placeholder="Select a role"
+              options={PROFESSIONAL_ROLES}
               onChange={(value) => update('professionalRole', value)}
             />
+            {form.professionalRole === 'other' && (
+              <Field
+                label="Other role"
+                value={form.professionalRoleOther}
+                onChange={(value) => update('professionalRoleOther', value)}
+              />
+            )}
             <Field
               label="Highest degree"
               value={form.highestDegree}
@@ -251,18 +329,34 @@ export function PrepaidConferenceRegistrationPage() {
               onChange={(value) => update('stateRegion', value)}
             />
             <Field label="City" value={form.city} onChange={(value) => update('city', value)} />
-            <Field
+            <SelectField
               label="Dietary requirements"
               value={form.dietaryRequirements}
+              placeholder=""
+              options={DIETARY_REQUIREMENTS}
               onChange={(value) => update('dietaryRequirements', value)}
-              placeholder="None"
             />
-            <Field
+            {form.dietaryRequirements === 'other' && (
+              <Field
+                label="Specify dietary needs"
+                value={form.dietaryOther}
+                onChange={(value) => update('dietaryOther', value)}
+              />
+            )}
+            <SelectField
               label="Accessibility needs"
               value={form.accessibilityNeeds}
+              placeholder=""
+              options={ACCESSIBILITY_NEEDS}
               onChange={(value) => update('accessibilityNeeds', value)}
-              placeholder="None"
             />
+            {form.accessibilityNeeds === 'other' && (
+              <Field
+                label="Describe accessibility needs"
+                value={form.accessibilityOther}
+                onChange={(value) => update('accessibilityOther', value)}
+              />
+            )}
             <Field
               label="Notes"
               value={form.additionalNotes}
@@ -299,6 +393,39 @@ function ReadOnly({ label, value }: { label: string; value: string }) {
       <div style={{ color: '#64748b', fontSize: '0.8rem', fontWeight: 700 }}>{label}</div>
       <div style={{ color: '#0f172a', marginTop: '0.2rem' }}>{value}</div>
     </div>
+  )
+}
+
+function SelectField({
+  label,
+  value,
+  onChange,
+  options,
+  placeholder = 'Select',
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  options: readonly (readonly [string, string])[]
+  placeholder?: string
+}) {
+  return (
+    <label style={{ display: 'grid', gap: '0.35rem', color: '#334155', fontSize: '0.9rem' }}>
+      {label}
+      <select
+        required
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        style={{ ...inputStyle, width: '100%', background: '#fff' }}
+      >
+        {placeholder ? <option value="">{placeholder}</option> : null}
+        {options.map(([key, optionLabel]) => (
+          <option key={key} value={key}>
+            {optionLabel}
+          </option>
+        ))}
+      </select>
+    </label>
   )
 }
 
