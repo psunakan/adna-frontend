@@ -1017,7 +1017,6 @@ export function ConferenceHubPage() {
   const { open: openContact } = useContactDrawer()
   const [africanTimezone] = useState(() => isAfricanTimezone(currentTimeZone()))
   const galaCheckoutUrl = africanTimezone ? GALA_PAYSTACK_URL : GALA_ZEFFY_URL
-  const galaOtherCheckoutUrl = africanTimezone ? GALA_ZEFFY_URL : GALA_PAYSTACK_URL
 
   return (
     <div id="conference-hub" className="bg-white overflow-x-hidden">
@@ -1316,16 +1315,6 @@ export function ConferenceHubPage() {
                       className={`${LIGHT_BTN} sm:w-full`}
                     >
                       Get Gala ticket
-                    </a>
-                    <a
-                      href={galaOtherCheckoutUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-3 text-center text-xs font-bold text-white/75 underline underline-offset-2 hover:text-white"
-                    >
-                      {africanTimezone
-                        ? 'Outside Africa? Pay with Zeffy'
-                        : 'In Africa? Pay with Paystack'}
                     </a>
                   </div>
                 ) : (
