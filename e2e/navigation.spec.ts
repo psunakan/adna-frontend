@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { isConferenceHubHome } from '../src/lib/conferenceHubHome'
 
 test.describe('Site navigation', () => {
   test.beforeEach(async ({ page }) => {
@@ -33,7 +34,16 @@ test.describe('Site navigation', () => {
     await expect(page).toHaveURL(/\/donate/)
   })
 
+  test('homepage shows the conference hub through 9 January 2027', async ({ page }) => {
+    test.skip(!isConferenceHubHome(), 'The regular homepage returns after 9 January 2027')
+    await page.goto('/')
+    await expect(
+      page.getByRole('heading', { name: 'The Future of African Healthcare' }),
+    ).toBeVisible()
+  })
+
   test('hero Ghana 2027 button deep-links to the Accra conference', async ({ page }) => {
+    test.skip(isConferenceHubHome(), 'The conference hub is the homepage through 9 January 2027')
     await page.goto('/')
     await page.getByRole('link', { name: 'Ghana 2027 Conference', exact: true }).click()
     await expect(page).toHaveURL(/\/events#ghana-2027/)
