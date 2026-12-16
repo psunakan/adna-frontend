@@ -1440,7 +1440,10 @@ export function ConferenceHubPage() {
       </section>
 
       {/* Closing CTA */}
-      <section className="relative overflow-hidden py-14 sm:py-16 text-center text-white" style={{ background: INK }}>
+      <section
+        className="relative overflow-hidden py-14 sm:py-16 text-center text-white"
+        style={{ background: INK }}
+      >
         <div className="hub-kente hub-kente--top" aria-hidden="true" />
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="font-bold uppercase tracking-widest text-sm text-white/80">
