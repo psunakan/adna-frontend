@@ -230,7 +230,7 @@ function getTimeLeft(now: number) {
   }
 }
 
-function Countdown() {
+function Countdown({ align = 'start' }: { align?: 'start' | 'center' }) {
   const [time, setTime] = useState(() => getTimeLeft(Date.now()))
 
   useEffect(() => {
@@ -247,31 +247,36 @@ function Countdown() {
   }
 
   const units = [
-    { label: 'Days', value: time.days },
-    { label: 'Hours', value: time.hours },
-    { label: 'Minutes', value: time.minutes },
-    { label: 'Seconds', value: time.seconds },
+    { label: 'Days', value: time.days, live: false },
+    { label: 'Hours', value: time.hours, live: false },
+    { label: 'Minutes', value: time.minutes, live: false },
+    { label: 'Seconds', value: time.seconds, live: true },
   ]
 
   return (
-    <div
-      className="grid grid-cols-4 gap-2 sm:gap-3 max-w-md"
-      role="timer"
-      aria-label={`${time.days} days, ${time.hours} hours and ${time.minutes} minutes until the conference opens`}
-    >
-      {units.map((u) => (
-        <div
-          key={u.label}
-          className="bg-white/10 border border-white/20 rounded-xl py-3 text-center backdrop-blur-sm"
-        >
-          <div className="font-heading text-2xl sm:text-4xl font-black tabular-nums leading-none">
-            {String(u.value).padStart(2, '0')}
+    <div className={align === 'center' ? 'hub-clock hub-clock--center' : 'hub-clock'}>
+      <p className="hub-clock__label">Conference opens in</p>
+      <div
+        className="hub-clock__row"
+        role="timer"
+        aria-label={`${time.days} days, ${time.hours} hours, ${time.minutes} minutes and ${time.seconds} seconds until the conference opens`}
+      >
+        {units.map((u, i) => (
+          <div key={u.label} className="flex items-center gap-[0.3rem]">
+            {i > 0 && (
+              <span className="hub-clock__colon" aria-hidden="true">
+                :
+              </span>
+            )}
+            <div className={u.live ? 'hub-clock__card hub-clock__card--live' : 'hub-clock__card'}>
+              <span className="hub-clock__value" key={u.live ? u.value : u.label}>
+                {String(u.value).padStart(2, '0')}
+              </span>
+              <span className="hub-clock__name">{u.label}</span>
+            </div>
           </div>
-          <div className="text-[0.6rem] sm:text-xs font-bold uppercase tracking-wide sm:tracking-widest mt-1 text-white/80">
-            {u.label}
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   )
 }
@@ -944,6 +949,70 @@ function HousingSection() {
   )
 }
 
+function HighlightGallery() {
+  const [hover, setHover] = useState<number | null>(null)
+  const [pinned, setPinned] = useState<number | null>(null)
+  const shown = hover ?? pinned
+  const photo = shown === null ? null : GALLERY[shown]
+
+  useEffect(() => {
+    if (shown === null) return undefined
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setHover(null)
+      setPinned(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [shown])
+
+  return (
+    <>
+      <div className="mt-7 sm:mt-10 grid grid-flow-dense grid-cols-2 auto-rows-[160px] sm:auto-rows-[200px] md:grid-cols-4 md:auto-rows-[230px] gap-3">
+        {GALLERY.map((g, i) => {
+          let spanClass = ''
+          if (g.span === 'col') spanClass = 'col-span-2'
+          else if (g.span === 'row') spanClass = 'row-span-2'
+          return (
+            <button
+              key={g.src}
+              type="button"
+              className={`group relative block h-full w-full cursor-zoom-in overflow-hidden rounded-2xl border-0 bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9a93f] ${spanClass}`}
+              aria-label={`Enlarge photo: ${g.alt}`}
+              onMouseEnter={() => setHover(i)}
+              onMouseLeave={() => setHover((current) => (current === i ? null : current))}
+              onFocus={() => setHover(i)}
+              onBlur={() => setHover((current) => (current === i ? null : current))}
+              onClick={() => setPinned((current) => (current === i ? null : i))}
+            >
+              <img
+                src={`${IMG}/${g.src}`}
+                alt=""
+                loading="lazy"
+                className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              />
+            </button>
+          )
+        })}
+      </div>
+      {photo && (
+        <div className="pointer-events-none fixed inset-0 z-[80] flex items-center justify-center bg-[#0a2a20]/80 p-4 sm:p-10">
+          <figure className="hub-photo-preview">
+            <img
+              src={`${IMG}/${photo.src}`}
+              alt={photo.alt}
+              className="max-h-[78vh] w-auto max-w-[92vw] rounded-2xl object-contain shadow-2xl"
+            />
+            <figcaption className="mt-3 text-center text-sm font-bold text-white">
+              {photo.alt}
+            </figcaption>
+          </figure>
+        </div>
+      )}
+    </>
+  )
+}
+
 export function ConferenceHubPage() {
   const { open: openContact } = useContactDrawer()
   const [africanTimezone] = useState(() => isAfricanTimezone(currentTimeZone()))
@@ -953,71 +1022,66 @@ export function ConferenceHubPage() {
   return (
     <div id="conference-hub" className="bg-white overflow-x-hidden">
       {/* Hero: full-bleed photo with gradient overlay */}
-      <section className="relative flex items-end overflow-hidden min-h-[640px] sm:min-h-[720px] lg:min-h-[85vh] text-white">
+      <section className="relative flex items-center overflow-hidden min-h-[680px] lg:min-h-[calc(100vh-7.5rem)] text-white">
         <img
           src={`${IMG}/dsc02866.jpg`}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover"
+          className="hub-photo absolute inset-0 h-full w-full object-cover"
         />
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(to top, ${INK} 0%, ${INK}b3 45%, ${INK}4d 100%)`,
+            background: `linear-gradient(100deg, rgba(10, 42, 32, 0.72) 0%, rgba(10, 42, 32, 0.28) 48%, rgba(10, 42, 32, 0.08) 100%)`,
           }}
         />
-        <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-8 sm:pb-12 lg:pb-14">
-          <span className="inline-block px-3 py-1 bg-pcna-red text-xs font-bold uppercase rounded-full shadow-sm mb-5">
-            Registration open
-          </span>
-          <p className="font-bold uppercase tracking-widest text-xs sm:text-sm text-white/80">
-            African-Diaspora Nursing Alliance presents
-          </p>
-          <p className="font-bold uppercase tracking-widest text-xs sm:text-sm mt-1">
-            <span style={{ color: GOLD }}>#ADNA27</span> · Ghana 2027
-          </p>
-          <h1 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-black mt-4 leading-[1.05] max-w-4xl">
-            The Future of African Healthcare
-          </h1>
-          <p className="text-lg sm:text-2xl font-bold mt-4 text-white/90">
-            Diaspora Partnerships for Sustainable Impact
-          </p>
-          <p className="mt-5 text-base sm:text-lg text-white/85 max-w-2xl">
-            Connect across disciplines. Build partnerships across continents. Join healthcare
-            professionals from Africa and the Diaspora in Accra for shared ideas, lasting
-            connections, and the vibrant culture of Ghana.
-          </p>
-
-          <div className="mt-6 flex flex-col sm:flex-row gap-3 sm:gap-10 font-bold">
-            <div>
-              <p className="text-xs uppercase tracking-widest text-white/60">When</p>
-              <p className="text-base sm:text-lg">7 to 9 January 2027</p>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-widest text-white/60">Where</p>
-              <p className="text-base sm:text-lg">
-                University of Professional Studies, Accra (UPSA)
-              </p>
-              <p className="text-sm text-white/75">New Rd, Madina, Ghana</p>
-            </div>
-          </div>
-
-          <div className="mt-6 flex flex-col sm:flex-row gap-3">
-            <a href="#register" className={LIGHT_BTN}>
-              Secure your seat
-            </a>
-            <a href="#week" className={GHOST_BTN}>
-              Explore the summit
-            </a>
-          </div>
-
-          <div className="mt-6">
-            <p className="text-xs font-bold uppercase tracking-widest text-white/60 mb-2">
-              Conference opens in
+        <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 sm:pb-20 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-8">
+          <div>
+            <span className="inline-flex items-center gap-2 px-3 py-1 bg-pcna-red text-xs font-bold uppercase rounded-full shadow-sm mb-5">
+              <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
+              Registration open
+            </span>
+            <p className="font-bold uppercase tracking-widest text-xs sm:text-sm text-white/80">
+              African-Diaspora Nursing Alliance presents
             </p>
+            <p className="font-bold uppercase tracking-widest text-xs sm:text-sm mt-1">
+              <span style={{ color: GOLD }}>#ADNA27</span> · Ghana 2027
+            </p>
+            <h1 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-black mt-4 leading-[1.05] max-w-4xl">
+              The Future of African Healthcare
+            </h1>
+            <p className="text-lg sm:text-2xl font-bold mt-3 text-white/90">
+              Diaspora Partnerships for Sustainable Impact
+            </p>
+          </div>
+          <div className="mt-6 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-14">
             <Countdown />
           </div>
+          <div>
+            <p className="mt-5 text-base sm:text-lg text-white/85 max-w-2xl md:mt-4">
+              Connect across disciplines. Build partnerships across continents. Join healthcare
+              professionals from Africa and the Diaspora in Accra for shared ideas, lasting
+              connections, and the vibrant culture of Ghana.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2 text-sm font-bold">
+              <span className="rounded-full border border-white/30 bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+                7 to 9 January 2027
+              </span>
+              <span className="rounded-full border border-white/30 bg-white/10 px-3 py-1.5 backdrop-blur-sm">
+                UPSA · Accra, Ghana
+              </span>
+            </div>
+            <div className="mt-6 flex flex-col sm:flex-row gap-3">
+              <a href="#register" className={LIGHT_BTN}>
+                Secure your seat
+              </a>
+              <a href="#week" className={GHOST_BTN}>
+                Explore the summit
+              </a>
+            </div>
+          </div>
         </div>
+        <div className="hub-kente" aria-hidden="true" />
       </section>
 
       {/* Conference film */}
@@ -1035,18 +1099,20 @@ export function ConferenceHubPage() {
               #ADNA27
             </p>
           </div>
-          {/* TODO: add a <track kind="captions"> once a caption file for the promo exists. */}
-          {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-          <video
-            className="aspect-video w-full rounded-lg bg-black"
-            controls
-            playsInline
-            preload="metadata"
-            poster={`${IMG}/conference-promo-poster.jpg`}
-            aria-label="Watch the A-DNA 2027 conference video"
-          >
-            <source src={`${IMG}/conference-promo.mp4`} type="video/mp4" />
-          </video>
+          <div className="hub-film">
+            {/* TODO: add a <track kind="captions"> once a caption file for the promo exists. */}
+            {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+            <video
+              className="aspect-video w-full rounded-[0.85rem] bg-black"
+              controls
+              playsInline
+              preload="metadata"
+              poster={`${IMG}/conference-promo-poster.jpg`}
+              aria-label="Watch the A-DNA 2027 conference video"
+            >
+              <source src={`${IMG}/conference-promo.mp4`} type="video/mp4" />
+            </video>
+          </div>
         </div>
       </section>
 
@@ -1082,13 +1148,16 @@ export function ConferenceHubPage() {
           </Reveal>
         </div>
 
-        <div className="mt-10 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-px overflow-hidden rounded-3xl bg-gray-200">
+        <div
+          className="mt-10 sm:mt-16 grid grid-cols-2 md:grid-cols-4 overflow-hidden rounded-3xl"
+          style={{ background: INK }}
+        >
           {STATS.map((s) => (
-            <div key={s.label} className="bg-white p-6 sm:p-8 text-center">
-              <div className="font-heading text-3xl sm:text-5xl font-black text-pcna-green">
+            <div key={s.label} className="border border-white/10 p-6 sm:p-8 text-center">
+              <div className="font-heading text-3xl sm:text-5xl font-black" style={{ color: GOLD }}>
                 {s.value}
               </div>
-              <div className="text-xs sm:text-sm text-gray-600 font-bold mt-2">{s.label}</div>
+              <div className="text-xs sm:text-sm text-white/75 font-bold mt-2">{s.label}</div>
             </div>
           ))}
         </div>
@@ -1105,9 +1174,9 @@ export function ConferenceHubPage() {
                 key={e.tag}
                 as="div"
                 delay={i + 1}
-                className="flex flex-col rounded-3xl border border-black/10 bg-white p-6 sm:p-8 transition hover:-translate-y-1 hover:shadow-lg"
+                className="relative flex flex-col overflow-hidden rounded-3xl border border-black/10 bg-white p-6 sm:p-8 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
               >
-                <div className="mb-6 h-1 w-12 rounded-full" style={{ background: e.accent }} />
+                <div className="absolute inset-x-0 top-0 h-1.5" style={{ background: e.accent }} />
                 <p className="text-xs font-bold uppercase tracking-widest text-gray-500">{e.tag}</p>
                 <h3 className="font-heading mt-2 text-2xl font-black" style={{ color: INK }}>
                   {e.title}
@@ -1134,22 +1203,7 @@ export function ConferenceHubPage() {
           Shared ideas, new friendships, and Ghanaian rhythms. Our 2026 gathering brought
           professions and continents together. Be part of the next chapter in Accra.
         </p>
-        <div className="mt-7 sm:mt-10 grid grid-flow-dense grid-cols-2 auto-rows-[160px] sm:auto-rows-[200px] md:grid-cols-4 md:auto-rows-[230px] gap-3">
-          {GALLERY.map((g) => {
-            let spanClass = ''
-            if (g.span === 'col') spanClass = 'col-span-2'
-            else if (g.span === 'row') spanClass = 'row-span-2'
-            return (
-              <img
-                key={g.src}
-                src={`${IMG}/${g.src}`}
-                alt={g.alt}
-                loading="lazy"
-                className={`h-full w-full rounded-2xl object-cover ${spanClass}`}
-              />
-            )
-          })}
-        </div>
+        <HighlightGallery />
       </section>
 
       {/* Programme / tracks */}
@@ -1386,7 +1440,11 @@ export function ConferenceHubPage() {
       </section>
 
       {/* Closing CTA */}
-      <section className="bg-pcna-green py-12 sm:py-14 text-center text-white">
+      <section
+        className="relative overflow-hidden py-14 sm:py-16 text-center text-white"
+        style={{ background: INK }}
+      >
+        <div className="hub-kente hub-kente--top" aria-hidden="true" />
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="font-bold uppercase tracking-widest text-sm text-white/80">
             Africa is in our DNA
@@ -1395,7 +1453,10 @@ export function ConferenceHubPage() {
           <p className="font-bold mt-2" style={{ color: GOLD }}>
             #ADNA27
           </p>
-          <a href="#register" className={`${LIGHT_BTN} mt-6`}>
+          <div className="mt-8 flex justify-center">
+            <Countdown align="center" />
+          </div>
+          <a href="#register" className={`${LIGHT_BTN} mt-8`}>
             Register for ADNA27
           </a>
         </div>
