@@ -192,7 +192,7 @@ const SPONSORS: { name: string; logo: string; tint?: string; ratio?: string; siz
 const FAQS = [
   {
     q: 'How do I pay?',
-    a: 'People in Ghana and across Africa pay with Paystack (cards and mobile money). Everyone else pays with Zeffy. The Gala checkout collects your details and takes payment on that page. A confirmation email is sent once payment succeeds.',
+    a: 'Registrants in Ghana and across Africa can pay with Paystack (cards and mobile money). Everyone else pays with Zeffy. A confirmation email is sent once payment succeeds.',
   },
   {
     q: 'Can I buy more than one ticket type?',
