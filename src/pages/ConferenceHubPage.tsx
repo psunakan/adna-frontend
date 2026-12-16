@@ -2,13 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Reveal } from '../components/Reveal'
 import { useContactDrawer } from '../components/ContactDrawer'
+import { currentTimeZone, isAfricanTimezone } from '../lib/africanTimezone'
 
 // Native A-DNA Ghana 2027 Conference Hub (#ADNA27). Layout mirrors the former
-// standalone hub; every image and video is served locally from /public/conference-hub
-// and every link is internal (registration buttons go to the Accra 2027 card on the
-// Events page, contact actions open the site's contact drawer).
+// standalone hub; every image and video is served locally from /public/conference-hub.
+// Conference registration links go to the Accra 2027 card on the Events page.
+// Gala tickets open Zeffy outside Africa and Paystack in Africa. Contact actions
+// open the site's contact drawer.
 const IMG = '/conference-hub'
 const REGISTER_LINK = { to: '/events', hash: 'ghana-2027' } as const
+const GALA_ZEFFY_URL = 'https://www.zeffy.com/en-US/ticketing/g-dna-2027-gala'
+const GALA_PAYSTACK_URL = 'https://paystack.shop/pay/64om8fbkou'
 
 // Opening of the conference: 7 Jan 2027, 08:00 in Accra (GMT, UTC+0).
 const CONFERENCE_START = new Date('2027-01-07T08:00:00Z').getTime()
@@ -188,7 +192,7 @@ const SPONSORS: { name: string; logo: string; tint?: string; ratio?: string; siz
 const FAQS = [
   {
     q: 'How do I pay?',
-    a: 'Registrants in Ghana and across Africa can pay with Paystack (cards and mobile money). Everyone else pays with Zeffy. A confirmation email is sent once payment succeeds.',
+    a: 'People in Ghana and across Africa pay with Paystack (cards and mobile money). Everyone else pays with Zeffy. The Gala checkout collects your details and takes payment on that page. A confirmation email is sent once payment succeeds.',
   },
   {
     q: 'Can I buy more than one ticket type?',
@@ -942,6 +946,9 @@ function HousingSection() {
 
 export function ConferenceHubPage() {
   const { open: openContact } = useContactDrawer()
+  const [africanTimezone] = useState(() => isAfricanTimezone(currentTimeZone()))
+  const galaCheckoutUrl = africanTimezone ? GALA_PAYSTACK_URL : GALA_ZEFFY_URL
+  const galaOtherCheckoutUrl = africanTimezone ? GALA_ZEFFY_URL : GALA_PAYSTACK_URL
 
   return (
     <div id="conference-hub" className="bg-white overflow-x-hidden">
@@ -1228,18 +1235,55 @@ export function ConferenceHubPage() {
                   </span>
                 </p>
                 <p
-                  className={`text-sm font-bold mt-1 mb-6 ${isGala ? 'text-white/70' : 'text-gray-500'}`}
+                  className={`text-sm font-bold mt-1 ${isGala ? 'text-white/70' : 'mb-6 text-gray-500'}`}
                 >
                   {t.note}
                 </p>
-                <Link
-                  to={REGISTER_LINK.to}
-                  hash={REGISTER_LINK.hash}
-                  aria-label={isGala ? 'Get a Gala ticket' : `Register as ${t.name}`}
-                  className={`${isGala ? LIGHT_BTN : PRIMARY_BTN} sm:w-full mt-auto`}
-                >
-                  {isGala ? 'Get Gala ticket' : 'Register'}
-                </Link>
+                {isGala ? (
+                  <div className="mt-4 mb-6">
+                    <p className="text-sm font-bold text-white/80">
+                      {africanTimezone
+                        ? 'Fill in your details and pay with Paystack (cards and mobile money).'
+                        : 'Fill in your details and pay with Zeffy.'}
+                    </p>
+                  </div>
+                ) : null}
+                {isGala ? (
+                  <div className="mt-auto flex flex-col">
+                    <a
+                      href={galaCheckoutUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={
+                        africanTimezone
+                          ? 'Get a Gala ticket with Paystack'
+                          : 'Get a Gala ticket with Zeffy'
+                      }
+                      className={`${LIGHT_BTN} sm:w-full`}
+                    >
+                      Get Gala ticket
+                    </a>
+                    <a
+                      href={galaOtherCheckoutUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 text-center text-xs font-bold text-white/75 underline underline-offset-2 hover:text-white"
+                    >
+                      {africanTimezone
+                        ? 'Outside Africa? Pay with Zeffy'
+                        : 'In Africa? Pay with Paystack'}
+                    </a>
+                  </div>
+                ) : (
+                  <Link
+                    to={REGISTER_LINK.to}
+                    hash={REGISTER_LINK.hash}
+                    aria-label={`Register as ${t.name}`}
+                    className={`${PRIMARY_BTN} sm:w-full mt-auto`}
+                  >
+                    Register
+                  </Link>
+                )}
               </div>
             )
           })}
