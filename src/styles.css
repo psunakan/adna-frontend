@@ -2195,6 +2195,70 @@ b {
   filter: saturate(1.2) contrast(1.06);
 }
 
+/* Shade behind the hero copy. Desktop keeps the right side of the photo
+   more open; below the two-column layout the copy spans the photo, so the
+   shade stays even across the frame. */
+.hub-hero-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(10, 42, 32, 0.84) 0%,
+    rgba(10, 42, 32, 0.74) 42%,
+    rgba(10, 42, 32, 0.64) 64%,
+    rgba(10, 42, 32, 0.2) 100%
+  );
+}
+
+@media (max-width: 767px) {
+  .hub-hero-shade {
+    background: linear-gradient(
+      180deg,
+      rgba(10, 42, 32, 0.7) 0%,
+      rgba(10, 42, 32, 0.66) 48%,
+      rgba(10, 42, 32, 0.74) 100%
+    );
+  }
+}
+
+.hub-slide {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.hub-slide.is-active {
+  opacity: 1;
+}
+
+.hub-slide-dots {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 7.25rem;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(10, 42, 32, 0.62);
+}
+
+.hub-slide-dots button {
+  width: 0.7rem;
+  height: 0.7rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+
+.hub-slide-dots button[aria-current='true'] {
+  width: 1.45rem;
+  background: #d9a93f;
+}
+
 .hub-kente {
   position: absolute;
   right: 0;
@@ -2297,6 +2361,87 @@ b {
   box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
 }
 
+.hub-film-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.85rem;
+  background: #000;
+  cursor: pointer;
+}
+
+.hub-film-cover img {
+  display: block;
+}
+
+.hub-film-cover:focus-visible {
+  outline: 3px solid #d9a93f;
+  outline-offset: 3px;
+}
+
+.hub-film-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 4.375rem;
+  height: 2.875rem;
+  border-radius: 0.45rem;
+  background: #e10600;
+  transform: translate(-50%, -50%);
+  transition: background 0.2s cubic-bezier(0, 0, 0.2, 1);
+}
+
+.hub-film-play svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-left: 0.12rem;
+  fill: #fff;
+}
+
+.hub-film-cover:hover .hub-film-play,
+.hub-film-cover:focus-visible .hub-film-play {
+  background: #b80500;
+}
+
+.hub-film-duration {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.25rem;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+@media (max-width: 640px) {
+  .hub-film-play {
+    width: 3.6rem;
+    height: 2.35rem;
+  }
+
+  .hub-film-play svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-film-play,
+  .hub-film-cover:hover .hub-film-play,
+  .hub-film-cover:focus-visible .hub-film-play {
+    transition: none;
+  }
+}
+
 @keyframes hub-kenburns {
   from {
     transform: scale(1);
@@ -2365,9 +2510,20 @@ b {
   .hub-photo-preview {
     animation: none;
   }
+
+  .hub-slide {
+    transition: none;
+  }
 }
 
 @media (max-width: 640px) {
+  .hub-slide-dots {
+    right: auto;
+    left: 50%;
+    bottom: 6.75rem;
+    transform: translateX(-50%);
+  }
+
   .program-modal__hero {
     padding: 1.5rem 1.25rem 1.1rem;
   }
