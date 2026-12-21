@@ -1020,12 +1020,14 @@ function HighlightGallery() {
           aria-modal="true"
           aria-label={photo.alt}
           className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0a2a20]/80 p-4 sm:p-10"
-          onClick={() => setOpenIndex(null)}
         >
-          <figure
-            className="hub-photo-preview"
-            onClick={(event) => event.stopPropagation()}
-          >
+          <button
+            type="button"
+            className="absolute inset-0 cursor-default"
+            aria-label="Close photo"
+            onClick={() => setOpenIndex(null)}
+          />
+          <figure className="hub-photo-preview relative">
             <img
               src={`${IMG}/${photo.src}`}
               alt={photo.alt}
@@ -1095,8 +1097,7 @@ function ConferenceFilm() {
 
 function HeroCarousel({ index }: { index: number }) {
   return (
-    <>
-      <div className="absolute inset-0" aria-hidden="true">
+    <div className="absolute inset-0" aria-hidden="true">
         {HERO_SLIDES.map((slide, slideIndex) => (
           <img
             key={slide.src}
@@ -1109,7 +1110,6 @@ function HeroCarousel({ index }: { index: number }) {
           />
         ))}
       </div>
-    </>
   )
 }
 
