@@ -1098,28 +1098,22 @@ function ConferenceFilm() {
 function HeroCarousel({ index }: { index: number }) {
   return (
     <div className="absolute inset-0" aria-hidden="true">
-        {HERO_SLIDES.map((slide, slideIndex) => (
-          <img
-            key={slide.src}
-            src={`${IMG}/${slide.src}`}
-            alt=""
-            className={`hub-photo hub-slide absolute inset-0 h-full w-full object-cover ${
-              slideIndex === index ? 'is-active' : ''
-            }`}
-            style={{ objectPosition: slide.position }}
-          />
-        ))}
-      </div>
+      {HERO_SLIDES.map((slide, slideIndex) => (
+        <img
+          key={slide.src}
+          src={`${IMG}/${slide.src}`}
+          alt=""
+          className={`hub-photo hub-slide absolute inset-0 h-full w-full object-cover ${
+            slideIndex === index ? 'is-active' : ''
+          }`}
+          style={{ objectPosition: slide.position }}
+        />
+      ))}
+    </div>
   )
 }
 
-function HeroDots({
-  index,
-  onSelect,
-}: {
-  index: number
-  onSelect: (index: number) => void
-}) {
+function HeroDots({ index, onSelect }: { index: number; onSelect: (index: number) => void }) {
   return (
     <div className="hub-slide-dots">
       {HERO_SLIDES.map((slide, slideIndex) => (
