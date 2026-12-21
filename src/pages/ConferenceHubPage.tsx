@@ -14,6 +14,29 @@ const REGISTER_LINK = { to: '/events', hash: 'ghana-2027' } as const
 const GALA_ZEFFY_URL = 'https://www.zeffy.com/en-US/ticketing/g-dna-2027-gala'
 const GALA_PAYSTACK_URL = 'https://paystack.shop/pay/64om8fbkou'
 
+const HERO_SLIDES = [
+  {
+    src: 'hero-audience.jpg',
+    alt: 'Conference attendees raising their hands during a session',
+    position: 'center 35%',
+  },
+  {
+    src: 'hero-dancers.jpg',
+    alt: 'Dancers in traditional Ghanaian dress performing at the conference',
+    position: 'center 22%',
+  },
+  {
+    src: 'hero-selfie.jpg',
+    alt: 'Attendees smiling together for a photo at the conference',
+    position: 'center 30%',
+  },
+  {
+    src: 'hero-reserved.jpg',
+    alt: 'Attendee seated at a reserved table with a laptop',
+    position: '62% 28%',
+  },
+] as const
+
 // Opening of the conference: 7 Jan 2027, 08:00 in Accra (GMT, UTC+0).
 const CONFERENCE_START = new Date('2027-01-07T08:00:00Z').getTime()
 
@@ -950,21 +973,21 @@ function HousingSection() {
 }
 
 function HighlightGallery() {
-  const [hover, setHover] = useState<number | null>(null)
-  const [pinned, setPinned] = useState<number | null>(null)
-  const shown = hover ?? pinned
-  const photo = shown === null ? null : GALLERY[shown]
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const photo = openIndex === null ? null : GALLERY[openIndex]
 
   useEffect(() => {
-    if (shown === null) return undefined
+    if (openIndex === null) return undefined
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      setHover(null)
-      setPinned(null)
+      if (event.key === 'Escape') setOpenIndex(null)
     }
+    document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [shown])
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [openIndex])
 
   return (
     <>
@@ -979,11 +1002,7 @@ function HighlightGallery() {
               type="button"
               className={`group relative block h-full w-full cursor-zoom-in overflow-hidden rounded-2xl border-0 bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9a93f] ${spanClass}`}
               aria-label={`Enlarge photo: ${g.alt}`}
-              onMouseEnter={() => setHover(i)}
-              onMouseLeave={() => setHover((current) => (current === i ? null : current))}
-              onFocus={() => setHover(i)}
-              onBlur={() => setHover((current) => (current === i ? null : current))}
-              onClick={() => setPinned((current) => (current === i ? null : i))}
+              onClick={() => setOpenIndex(i)}
             >
               <img
                 src={`${IMG}/${g.src}`}
@@ -996,8 +1015,17 @@ function HighlightGallery() {
         })}
       </div>
       {photo && (
-        <div className="pointer-events-none fixed inset-0 z-[80] flex items-center justify-center bg-[#0a2a20]/80 p-4 sm:p-10">
-          <figure className="hub-photo-preview">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={photo.alt}
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0a2a20]/80 p-4 sm:p-10"
+          onClick={() => setOpenIndex(null)}
+        >
+          <figure
+            className="hub-photo-preview"
+            onClick={(event) => event.stopPropagation()}
+          >
             <img
               src={`${IMG}/${photo.src}`}
               alt={photo.alt}
@@ -1013,34 +1041,135 @@ function HighlightGallery() {
   )
 }
 
+function ConferenceFilm() {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [started, setStarted] = useState(false)
+
+  useEffect(() => {
+    if (!started) return
+    const video = videoRef.current
+    if (!video) return
+    void video.play()
+  }, [started])
+
+  return (
+    <div className="hub-film">
+      {started ? (
+        // TODO: add a <track kind="captions"> once a caption file for the promo exists.
+        // eslint-disable-next-line jsx-a11y/media-has-caption
+        <video
+          ref={videoRef}
+          className="aspect-video w-full rounded-[0.85rem] bg-black"
+          controls
+          playsInline
+          autoPlay
+          poster={`${IMG}/conference-promo-poster.jpg?v=panel`}
+          aria-label="Watch the A-DNA 2027 conference video"
+          onEnded={() => setStarted(false)}
+        >
+          <source src={`${IMG}/conference-promo.mp4`} type="video/mp4" />
+        </video>
+      ) : (
+        <button
+          type="button"
+          className="hub-film-cover"
+          onClick={() => setStarted(true)}
+          aria-label="Play the A-DNA 2027 conference video"
+        >
+          <img
+            src={`${IMG}/conference-promo-poster.jpg?v=panel`}
+            alt=""
+            className="aspect-video w-full object-cover"
+          />
+          <span className="hub-film-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M19 12c0 .36-.19.68-.5.86L6.5 19.86A1 1 0 0 1 5 19V5a1 1 0 0 1 1.5-.86l12 7c.31.18.5.5.5.86z" />
+            </svg>
+          </span>
+          <span className="hub-film-duration">0:48</span>
+        </button>
+      )}
+    </div>
+  )
+}
+
+function HeroCarousel({ index }: { index: number }) {
+  return (
+    <>
+      <div className="absolute inset-0" aria-hidden="true">
+        {HERO_SLIDES.map((slide, slideIndex) => (
+          <img
+            key={slide.src}
+            src={`${IMG}/${slide.src}`}
+            alt=""
+            className={`hub-photo hub-slide absolute inset-0 h-full w-full object-cover ${
+              slideIndex === index ? 'is-active' : ''
+            }`}
+            style={{ objectPosition: slide.position }}
+          />
+        ))}
+      </div>
+    </>
+  )
+}
+
+function HeroDots({
+  index,
+  onSelect,
+}: {
+  index: number
+  onSelect: (index: number) => void
+}) {
+  return (
+    <div className="hub-slide-dots">
+      {HERO_SLIDES.map((slide, slideIndex) => (
+        <button
+          key={slide.src}
+          type="button"
+          aria-label={slide.alt}
+          aria-current={slideIndex === index ? 'true' : undefined}
+          onClick={() => onSelect(slideIndex)}
+        />
+      ))}
+    </div>
+  )
+}
+
 export function ConferenceHubPage() {
   const { open: openContact } = useContactDrawer()
   const [africanTimezone] = useState(() => isAfricanTimezone(currentTimeZone()))
   const galaCheckoutUrl = africanTimezone ? GALA_PAYSTACK_URL : GALA_ZEFFY_URL
+  const [heroIndex, setHeroIndex] = useState(0)
+  const [heroPaused, setHeroPaused] = useState(false)
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion || heroPaused) return undefined
+    const timer = window.setInterval(() => {
+      setHeroIndex((current) => (current + 1) % HERO_SLIDES.length)
+    }, 6000)
+    return () => window.clearInterval(timer)
+  }, [heroPaused])
 
   return (
     <div id="conference-hub" className="bg-white overflow-x-hidden">
-      {/* Hero: full-bleed photo with gradient overlay */}
-      <section className="relative flex items-center overflow-hidden min-h-[680px] lg:min-h-[calc(100vh-7.5rem)] text-white">
-        <img
-          src={`${IMG}/dsc02866.jpg`}
-          alt=""
-          aria-hidden="true"
-          className="hub-photo absolute inset-0 h-full w-full object-cover"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background: `linear-gradient(100deg, rgba(10, 42, 32, 0.72) 0%, rgba(10, 42, 32, 0.28) 48%, rgba(10, 42, 32, 0.08) 100%)`,
-          }}
-        />
-        <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 sm:pb-20 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-8">
+      {/* Hero: full-bleed photo carousel with gradient overlay */}
+      <section
+        className="relative flex items-center overflow-hidden min-h-[680px] lg:min-h-[calc(100vh-7.5rem)] text-white"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        aria-roledescription="carousel"
+        aria-label="Conference photos"
+      >
+        <HeroCarousel index={heroIndex} />
+        <div className="hub-hero-shade" aria-hidden="true" />
+        <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-40 sm:pb-20 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-8">
           <div>
             <span className="inline-flex items-center gap-2 px-3 py-1 bg-pcna-red text-xs font-bold uppercase rounded-full shadow-sm mb-5">
               <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
               Registration open
             </span>
-            <p className="font-bold uppercase tracking-widest text-xs sm:text-sm text-white/80">
+            <p className="font-bold uppercase tracking-widest text-xs sm:text-sm text-white">
               African-Diaspora Nursing Alliance presents
             </p>
             <p className="font-bold uppercase tracking-widest text-xs sm:text-sm mt-1">
@@ -1057,7 +1186,7 @@ export function ConferenceHubPage() {
             <Countdown />
           </div>
           <div>
-            <p className="mt-5 text-base sm:text-lg text-white/85 max-w-2xl md:mt-4">
+            <p className="mt-5 text-base sm:text-lg text-white max-w-2xl md:mt-4">
               Connect across disciplines. Build partnerships across continents. Join healthcare
               professionals from Africa and the Diaspora in Accra for shared ideas, lasting
               connections, and the vibrant culture of Ghana.
@@ -1080,6 +1209,7 @@ export function ConferenceHubPage() {
             </div>
           </div>
         </div>
+        <HeroDots index={heroIndex} onSelect={setHeroIndex} />
         <div className="hub-kente" aria-hidden="true" />
       </section>
 
@@ -1098,20 +1228,7 @@ export function ConferenceHubPage() {
               #ADNA27
             </p>
           </div>
-          <div className="hub-film">
-            {/* TODO: add a <track kind="captions"> once a caption file for the promo exists. */}
-            {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-            <video
-              className="aspect-video w-full rounded-[0.85rem] bg-black"
-              controls
-              playsInline
-              preload="metadata"
-              poster={`${IMG}/conference-promo-poster.jpg`}
-              aria-label="Watch the A-DNA 2027 conference video"
-            >
-              <source src={`${IMG}/conference-promo.mp4`} type="video/mp4" />
-            </video>
-          </div>
+          <ConferenceFilm />
         </div>
       </section>
 
