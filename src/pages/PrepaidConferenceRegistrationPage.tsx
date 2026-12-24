@@ -33,7 +33,7 @@ type FormState = {
 const PROFESSIONAL_ROLES = [
   ['registered_nurse', 'Registered Nurse (RN)'],
   ['nurse_practitioner', 'Nurse Practitioner (NP)'],
-  ['certified_nurse_midwife', 'Certified Nurse-Midwife'],
+  ['certified_nurse_midwife', 'Registered Midwife'],
   ['physician', 'Physician (MD/DO)'],
   ['pharmacist', 'Pharmacist'],
   ['physician_associate', 'Physician Associate (PA)'],
