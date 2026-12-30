@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
-import { CONFERENCE_HUB_LINK } from '../lib/navLinks'
+import { CONFERENCE_AGENDA_LINK, CONFERENCE_HUB_LINK } from '../lib/navLinks'
 import { RegistrationModal } from '../components/RegistrationModal'
 import { ProgramModal } from '../components/ProgramModal'
 import { GalleryModal } from '../components/GalleryModal'
@@ -137,6 +137,13 @@ export function EventsPage() {
                       className="block w-full sm:flex-1 text-center px-8 py-3 border-2 border-pcna-green text-pcna-green font-bold rounded-md hover:bg-pcna-green hover:text-white transition-all text-sm uppercase tracking-wider shadow-sm hover:shadow-md cursor-pointer whitespace-nowrap"
                     >
                       Conference Hub
+                    </Link>
+                    <Link
+                      to={CONFERENCE_AGENDA_LINK.to}
+                      aria-label="Open the Ghana 2027 conference agenda"
+                      className="block w-full sm:flex-1 text-center px-8 py-3 border-2 border-pcna-green text-pcna-green font-bold rounded-md hover:bg-pcna-green hover:text-white transition-all text-sm uppercase tracking-wider shadow-sm hover:shadow-md cursor-pointer whitespace-nowrap"
+                    >
+                      Agenda
                     </Link>
                   </div>
                 </div>

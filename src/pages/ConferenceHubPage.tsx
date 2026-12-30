@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Reveal } from '../components/Reveal'
 import { useContactDrawer } from '../components/ContactDrawer'
+import { WhovaAgendaEmbed } from '../components/WhovaAgendaEmbed'
 import { currentTimeZone, isAfricanTimezone } from '../lib/africanTimezone'
+import { CONFERENCE_AGENDA_LINK } from '../lib/navLinks'
 
 // Native A-DNA Ghana 2027 Conference Hub (#ADNA27). Layout mirrors the former
 // standalone hub; every image and video is served locally from /public/conference-hub.
@@ -1197,6 +1199,9 @@ export function ConferenceHubPage() {
               <a href="#register" className={LIGHT_BTN}>
                 Secure your seat
               </a>
+              <Link to={CONFERENCE_AGENDA_LINK.to} className={GHOST_BTN}>
+                View agenda
+              </Link>
               <a href="#week" className={GHOST_BTN}>
                 Explore the summit
               </a>
@@ -1350,6 +1355,29 @@ export function ConferenceHubPage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Agenda */}
+      <section
+        id="agenda"
+        className="scroll-mt-6 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20"
+      >
+        <Eyebrow>Agenda · 7 to 9 January 2027</Eyebrow>
+        <SectionTitle>See the full conference schedule.</SectionTitle>
+        <p className="mt-5 max-w-2xl text-gray-600 text-base sm:text-lg">
+          Browse plenaries, panels, concurrent sessions, and speaker pages for each day in Accra.
+        </p>
+        <p className="mt-4">
+          <Link
+            to={CONFERENCE_AGENDA_LINK.to}
+            className="font-bold text-pcna-green underline underline-offset-4 hover:text-green-800"
+          >
+            Open the agenda on its own page
+          </Link>
+        </p>
+        <div className="mt-8 overflow-hidden rounded-3xl border border-black/10 bg-white p-2 sm:p-3 shadow-sm">
+          <WhovaAgendaEmbed />
         </div>
       </section>
 

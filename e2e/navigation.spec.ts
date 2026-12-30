@@ -34,6 +34,12 @@ test.describe('Site navigation', () => {
     await expect(page).toHaveURL(/\/donate/)
   })
 
+  test('conference agenda page embeds the Whova schedule', async ({ page }) => {
+    await page.goto('/conference-hub/agenda')
+    await expect(page.getByRole('heading', { name: 'Conference agenda' })).toBeVisible()
+    await expect(page.locator('iframe[title="Ghana 2027 conference agenda"]')).toBeVisible()
+  })
+
   test('homepage shows the conference hub through 9 January 2027', async ({ page }) => {
     test.skip(!isConferenceHubHome(), 'The regular homepage returns after 9 January 2027')
     await page.goto('/')
