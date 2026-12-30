@@ -12,3 +12,8 @@ export const CONFERENCE_HUB_LINK = {
   to: '/conference-hub',
   label: '2027 Conference',
 } as const
+
+export const CONFERENCE_AGENDA_LINK = {
+  to: '/conference-hub/agenda',
+  label: 'Agenda',
+} as const
